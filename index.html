@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rheum for You: Shoe Picks</title>
+<style>
+  
+body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; font-size: 18px; color: #222; }
+  
+.notice { background: #fff4d6; padding: 12px; border-radius: 8px; }
+  
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+  
+select { font-size: 18px; padding: 8px; }
+  
+.card { border: 1px solid #ddd; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  
+.tag { display: inline-block; background: #e8f0fe; border-radius: 6px; padding: 2px 8px; margin-right: 6px; font-size: 14px; }
+  
+footer { font-size: 14px; color: #555; margin-top: 30px; }
+</style>
+</head>
+<body>
+<h1>Rheum for You</h1>
+<p>Shoes people with arthritis say helped them, sorted by symptom.</p>
+<p class="notice"><strong>Not medical advice.</strong> This is shared experience, not a recommendation from a doctor. Talk to your healthcare provider or a pedorthist before changing footwear.</p>
+<div class="filters">
+  
+<select id="condition"><option value="">All conditions</option></select>
+  
+<select id="symptom"><option value="">All symptoms</option></select>
+  
+<select id="source"><option value="">All sources</option></select>
+</div>
+<div id="results"></div>
+<footer>
+  
+Sources are linked for reference. No organization or community listed endorses or is affiliated with this site.
+  
+We may earn a commission if you buy through shop links.
+</footer>
+<script>
+// To add a shoe: copy one line below and change the details.
+const data = [
+  
+{ shoe: "Altra Torin 7", type: "Running", symptom: "Swollen feet", condition: "Not stated", helps: "Room for feet to swell, with cushioning", source: "Community", link: "" },
+  
+{ shoe: "Hoka Gaviota 5", type: "Running", symptom: "Swollen feet", condition: "Rheumatoid arthritis", helps: "Wide fit, and the heel loop makes it easy to pull on", source: "Community", link: "" },
+  
+{ shoe: "Hoka Rincon 3", type: "Running", symptom: "Ball-of-foot pain", condition: "Not stated", helps: "Less pain under the ball of the foot on long shifts", source: "Community", link: "" },
+  
+{ shoe: "Hoka Clifton 9", type: "Running", symptom: "Heel pain", condition: "Ankylosing spondylitis", helps: "Cushioning and wide toe box eased plantar fasciitis", source: "Community", link: "" },
+  
+{ shoe: "Birkenstock QO 500", type: "Walking", symptom: "Foot fatigue from standing", condition: "Rheumatoid arthritis", helps: "Foot-shaped toe area for long work shifts", source: "Community", link: "" },
+  
+{ shoe: "Any shoe with a rocker sole", type: "Feature", symptom: "Ball-of-foot pain", condition: "Rheumatoid arthritis", helps: "Takes pressure off the front of the foot", source: "Organization", link: "" }
+];
+const fields = ["condition", "symptom", "source"];
+fields.forEach(f => {
+  
+const select = document.getElementById(f);
+  
+[...new Set(data.map(d => d[f]))].sort().forEach(v => select.add(new Option(v, v)));
+  
+select.addEventListener("change", show);
+});
+function show() {
+  
+const chosen = {};
+  
+fields.forEach(f => chosen[f] = document.getElementById(f).value);
+  
+const matches = data.filter(d => fields.every(f => !chosen[f] || d[f] === chosen[f]));
+  
+document.getElementById("results").innerHTML = matches.length
+    
+? matches.map(d => `
+      
+<div class="card">
+        
+<h3>${d.shoe}</h3>
+        
+<span class="tag">${d.type}</span><span class="tag">${d.symptom}</span><span class="tag">${d.source}</span>
+        
+<p>${d.helps}</p>
+        
+<small>Condition mentioned: ${d.condition}${d.link ? ` · <a href="${d.link}" target="_blank">Source</a>` : ""}</small>
+      
+</div>`).join("")
+    
+: "<p>No matches yet. Try fewer filters.</p>";
+}
+show();
+</script>
+</body>
+</html>
