@@ -6,336 +6,180 @@
 <title>Rheum for You</title>
 <meta name="claude:search" content="A pixel-art shopping mall you walk into to browse arthritis-friendly shoes. Outside, the sky follows the time of day; inside, a fountain sits among stores for shoes, clothing, accessories and mobility aids. The shoe store opens a filterable list of community and organization picks with source types.">
 <style>
-  
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Jersey+15&display=swap');
-  
-:root { --ink: #55606e; --accent: #5f7f93; --soft: #f4f0ea; --sun: #e8c77a; --wall: #fbf8f4; }
-  * 
-{ box-sizing: border-box; }
-  
-html, body { margin: 0; height: 100%; }
-  
-body {
-    
-font-family: 'Nunito', system-ui, sans-serif; font-size: 18px; line-height: 1.6; color: var(--ink);
-    
-background: var(--wall); display: flex; flex-direction: column; min-height: 100dvh; overflow: hidden;
-  
-}
-  
-.view { flex: 1; display: grid; place-items: center; min-height: 0; overflow: hidden; }
-  
-.stage {
-    
-position: relative; overflow: hidden; container-type: inline-size; flex: none;
-    
-width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9;
-  
-}
-  
-/* Fill the whole window on computers and landscape screens (the picture is trimmed a little at the edges instead of leaving empty bands).
-     
---cx / --cy are how much is trimmed on each side, so buttons near the edges stay on screen. */
-  
-:root { --cx: 0px; --cy: 0px; }
-  
-@media (min-aspect-ratio: 3/2) {
-    
-:root { --cx: calc((max(100vw, 100dvh * 16 / 9) - 100vw) / 2); --cy: calc((max(100dvh, 100vw * 9 / 16) - 100dvh) / 2); }
-    
-.view { position: relative; }
-    
-.stage { width: max(100vw, calc(100dvh * 16 / 9)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-  
-}
-  
-.scene { position: absolute; inset: 0; transition: transform .8s ease-in, opacity .8s ease-in; transform-origin: 50% 64%; }
-  
-.scene.walking { transform: scale(3); opacity: 0; }
-  
-.scene.arriving { transform: scale(.9); opacity: 0; transition: none; }
-  
-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-  
-.spot { position: absolute; background: transparent; border: 3px dashed transparent; cursor: pointer; padding: 0; font: inherit; color: inherit; }
-  
-.spot:hover, .spot:focus-visible { border-color: var(--sun); background: rgba(242, 193, 78, .15); outline: none; }
-  
-.spot[aria-disabled="true"] { cursor: not-allowed; }
-  
-.spot[aria-disabled="true"]:hover, .spot[aria-disabled="true"]:focus-visible { border-color: #9aa9b5; background: rgba(154, 169, 181, .12); }
-  
-.label {
-    
-position: absolute; left: 50%; transform: translateX(-50%); bottom: -1.2cqw; white-space: nowrap; pointer-events: none;
-    
-font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(18px, 2.34cqw, 30px); line-height: 1.3;
-    
-background: var(--ink); color: #fff; padding: .6em .8em; border: 2px solid #fff;
-  
-}
-  
-#spots.small .label { font-size: clamp(8px, 1cqw, 13px); }
-  
-.spot.wrap .label { white-space: pre-line; width: max-content; text-align: center; line-height: 1.15; padding: .3em .55em; }
-  
-.spot.right .label { left: auto; right: 0; transform: none; bottom: auto; top: -3.2cqw; }
-  
-.spot:hover .label, .spot:focus-visible .label { background: var(--sun); color: var(--ink); border-color: var(--ink); }
-  
-.spot[aria-disabled="true"] .label { background: #6f7f8c; }
-  
-.sign {
-    
-position: absolute; display: grid; place-items: center; align-content: center; pointer-events: none;
-    
-font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: var(--ink); line-height: 1.2; font-size: 3.61cqw;
-  
-}
-  
-.hint {
-    
-position: absolute; left: 50%; top: 3%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
-    
-font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(18px, 2.15cqw, 26px); color: var(--ink);
-    
-background: rgba(255,255,255,.85); padding: .7em 1em; border: 2px solid var(--ink);
-  
-}
-  
-.toast {
-    
-position: absolute; left: 50%; top: 4%; transform: translateX(-50%); font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em;
-    
-font-size: clamp(10px, 1.2cqw, 15px); background: #fff; border: 3px solid var(--ink); padding: .8em 1em; white-space: nowrap;
-  
-}
-  
-.bar { background: #fff; border-top: 3px solid var(--ink); padding: 8px 16px; font-size: 15px; text-align: center; line-height: 1.45; }
-  
-.bar button { font: inherit; font-weight: 800; color: var(--accent); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
-  
-/* the sheet that opens over the room */
-  
-#veil { position: fixed; inset: 0; z-index: 10; background: rgba(20, 32, 46, .45); }
-  
-#sheet {
-    
-position: fixed; z-index: 11; inset: 3vh max(3vw, 12px); max-width: 1040px; margin: 0 auto; overflow: auto;
-    
-background: #fff; border: 4px solid var(--ink); box-shadow: 8px 8px 0 rgba(36,56,74,.35); padding: 24px clamp(16px, 3vw, 36px);
-  
-}
-  
-#sheet:focus { outline: none; }
-  
-#sheet h2 { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(31px, 4.68vw, 43px); color: var(--accent); line-height: 1.5; margin: 10px 0 8px; }
-  
-.close { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 24px; background: #fff; border: 3px solid var(--ink); padding: 10px 12px; cursor: pointer; color: var(--ink); }
-  
-.close:hover, .close:focus-visible { background: var(--sun); outline: none; }
-  
-.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 18px 0; padding: 16px; background: var(--soft); border: 3px solid var(--ink); }
-  
-.filters label { font-weight: 800; font-size: 16px; display: grid; gap: 4px; }
-  
-select { width: 100%; min-width: 0; font: inherit; padding: 10px 12px; border: 3px solid var(--ink); background: #fff; cursor: pointer; color: var(--ink); }
-  
-select:focus { outline: 3px solid var(--sun); }
-  
-.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  
-.card { background: #fff; border: 3px solid var(--ink); padding: 18px; box-shadow: 5px 5px 0 #e2d8cb; }
-  
-.card h3 { margin: 0 0 8px; font-size: 1.25rem; }
-  
-.tag { display: inline-block; background: var(--soft); color: var(--accent); padding: 2px 10px; margin: 0 6px 6px 0; font-size: 14px; font-weight: 800; border: 2px solid currentColor; }
-  
-.tier1, .tier2, .tier3 { color: #1f6b3a; background: #e6f6ea; }
-  
-.tier4 { color: #1d5a8c; background: #e4f0fb; }
-  
-.tier5 { color: #8a4b00; background: #fff1de; }
-  
-.card p { margin: 8px 0; }
-  
-.card small { color: #4f6070; display: block; font-size: 15px; }
-  
-.shop { display: inline-block; margin-top: 6px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); padding: 6px 12px; font-weight: 800; text-decoration: none; }
-  
-a { color: var(--accent); font-weight: 600; }
-  
-.storesign { position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #3f3a36; font-size: 2.05cqw; text-align: center; line-height: 1.2; }
-  
-.mallname { position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #fdf6e3; font-size: 4.49cqw; text-align: center; line-height: 1.2; letter-spacing: .05em; }
-  
-.doorhint { left: calc(var(--cx) + 1.5vw) !important; right: auto; top: calc(var(--cy) + 2vh) !important; width: auto !important; height: auto !important; padding: .3em .6em; position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; letter-spacing: .03em; font-size: clamp(18px, 2.34cqw, 30px); background: var(--ink); color: #fff; border: 2px solid #fff; white-space: nowrap; }
-  
-.postsign { position: absolute; display: grid; place-items: center; text-align: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #55606e; font-size: 1.56cqw; line-height: 1.5; padding: 0 .3cqw; }
-  
-.leave { position: absolute; left: calc(var(--cx) + 1.5vw); top: calc(var(--cy) + 2vh); z-index: 2; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(19px, 2.15cqw, 26px); background: #fff; color: var(--ink); border: 3px solid var(--ink); padding: .3em .6em; cursor: pointer; min-height: 44px; }
-  
-.leave:hover, .leave:focus-visible { background: var(--sun); outline: none; }
-  
-.bubble { position: absolute; left: calc(var(--cx) + 4vw); right: calc(var(--cx) + 4vw); bottom: calc(var(--cy) + 2vh); background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 1.2cqw 1.6cqw; box-shadow: 6px 6px 0 rgba(85,96,110,.25); font-size: clamp(13px, 1.25cqw, 17px); }
-  
-.bubble::before { content: ""; position: absolute; left: 50%; top: -16px; border: 8px solid transparent; border-bottom-color: var(--ink); transform: translateX(-50%); }
-  
-.bubble .say { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(22px, 2.23cqw, 30px); line-height: 1.5; margin: 0 0 .9cqw; }
-  
-.bubble .pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8cqw; }
-  
-.bubble label { display: grid; gap: 3px; font-weight: 800; background: var(--c); border: 2px solid var(--ink); border-radius: 6px; padding: .5cqw .6cqw; }
-  
-.bubble select { font-size: clamp(13px, 1.15cqw, 16px); padding: .4cqw .5cqw; border-width: 2px; min-height: 36px; }
-  
-.bubble .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2cqw; margin-top: .9cqw; }
-  
-.bubble button[type=submit] { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(22px, 2.15cqw, 26px); background: var(--sun); color: var(--ink); border: 3px solid var(--ink); padding: .8em 1.1em; cursor: pointer; min-height: 44px; }
-  
-.bubble button[type=submit]:hover, .bubble button[type=submit]:focus-visible { background: #fff; outline: 3px solid var(--sun); }
-  
-.hintline { font-size: clamp(12px, 1.05cqw, 15px); color: #55606e; }
-  
-.linkish { font: inherit; font-weight: 800; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-  
-@media (max-width: 760px) { .bubble .pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bubble { max-height: 70%; overflow: auto; } }
-  
-.card .pic { background: #eef7fc; border: 2px solid var(--ink); border-radius: 6px; display: grid; place-items: center; padding: 10px; margin-bottom: 10px; }
-  
-.card .pic canvas { width: 160px; height: 100px; image-rendering: pixelated; }
-  
-.card .specs { margin: 0 0 10px; padding: 8px 10px; background: #f1f5f8; border-left: 4px solid #9ed4f5; font-size: 15px; }
-  
-.card .rec { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #4f6070; }
-  
-.card .facts { margin: 0 0 12px; display: grid; gap: 4px; font-size: 15px; }
-  
-.card .facts div { display: grid; grid-template-columns: 112px 1fr; gap: 6px; align-items: baseline; }
-  
-.card .facts dt { white-space: nowrap; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
-  
-.card .facts dt::before { content: ""; width: 10px; height: 10px; flex: none; background: var(--c); border: 2px solid var(--ink); }
-  
-.card .facts dd { margin: 0; color: #4f6070; }
-  
-.card .tags .tag { color: var(--ink); border-color: var(--ink); }
-  
-.intro {
-    
-position: absolute; inset: 6% 12%; background: rgba(20, 32, 46, .92); color: #fff; border: 4px solid #fff;
-    
-padding: 3.2cqw 3.6cqw; overflow: auto; display: flex; flex-direction: column; gap: 1.2cqw;
-    
-font-size: clamp(15px, 1.55cqw, 20px); line-height: 1.5;
-  
-}
-  
-.intro h2 { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: var(--sun); font-size: clamp(26px, 3.9cqw, 47px); margin: 0; line-height: 1.4; }
-  
-.intro p { margin: 0; }
-  
-.intro b { color: var(--sun); }
-  
-.intro button { align-self: flex-start; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(22px, 2.53cqw, 31px); background: var(--sun); color: var(--ink); border: 3px solid #fff; padding: .9em 1.2em; cursor: pointer; margin-top: .4cqw; }
-  
-.intro button:hover, .intro button:focus-visible { background: #fff; outline: 3px solid var(--sun); }
-  
-/* the helper's full-screen pages */
-  
-#page { position: fixed; inset: 0; z-index: 5; overflow: auto; background: #f6f9fc; padding: 20px clamp(16px, 4vw, 56px) 40px; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; }
-  
-#page[hidden] { display: none; }
-  
-.pageback, #page .ghost { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 25px; background: #fff; color: var(--ink); border: 3px solid var(--ink); padding: 12px 14px; cursor: pointer; min-height: 44px; }
-  
-.pageback:hover, .pageback:focus-visible, #page .ghost:hover, #page .ghost:focus-visible { background: var(--sun); outline: none; }
-  
-.pagehead { display: flex; align-items: center; gap: 20px; max-width: 1100px; margin: 18px auto 8px; }
-  
-.portrait { width: 102px; height: 120px; image-rendering: pixelated; background: #fff; border: 3px solid var(--ink); border-radius: 8px; flex: none; }
-  
-.speech { position: relative; margin: 0; background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 16px 22px; font-size: clamp(26px, 3vw, 36px); line-height: 1.3; color: var(--ink); }
-  
-.speech::before { content: ""; position: absolute; left: -16px; top: 50%; transform: translateY(-50%); border: 8px solid transparent; border-right-color: var(--ink); }
-  
-.pagenote { max-width: 1100px; margin: 10px auto; font-size: 21px; line-height: 1.6; color: var(--ink); }
-  
-#page .linkish { font-family: inherit; }
-  
-.q { max-width: 1100px; margin: 14px auto; background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 14px 16px 16px; }
-  
-.q legend { background: var(--c); border: 3px solid var(--ink); border-radius: 6px; padding: 8px 12px; font-size: 22px; color: var(--ink); }
-  
-.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  
-.chip { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 24px; line-height: 1.5; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 6px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
-  
-.chip:hover, .chip:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
-  
-.chip[aria-pressed="true"] { background: var(--c); box-shadow: inset 0 -4px 0 rgba(85,96,110,.25); }
-  
-.chip[aria-pressed="true"]::before { content: "\2713  "; }
-  
-.mailrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; color: #4f6070; }
-  
-.mailbtn { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 24px; line-height: 1.5; color: var(--ink); background: #fff; border: 3px dashed var(--ink); border-radius: 6px; padding: 10px 12px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-  
-.mailbtn:hover, .mailbtn:focus-visible { background: var(--c); outline: none; }
-  
-.saybubble { position: absolute; transform: translateY(-100%); white-space: nowrap; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(19px, 2.34cqw, 30px); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: .8em 1em; }
-  
-.saybubble::after { content: ""; position: absolute; left: 1.2em; bottom: -14px; border: 7px solid transparent; border-top-color: var(--ink); }
-  
-.qnote { margin: 8px 0 4px; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: #4f6070; }
-  
-.qinfo { margin: 12px 0 0; display: grid; gap: 6px; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: #4f6070; }
-  
-.pagego { max-width: 1100px; margin: 20px auto 0; display: flex; flex-wrap: wrap; gap: 14px; }
-  
-#page .big { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 30px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); padding: 16px 20px; cursor: pointer; min-height: 52px; }
-  
-#page .big:hover, #page .big:focus-visible { background: #fff; outline: 3px solid var(--sun); }
-  
-#page .results { max-width: 1100px; margin: 16px auto; }
-  
-#page .card { font-family: 'Nunito', system-ui, sans-serif; }
-  
-#page .card h3 { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 26px; line-height: 1.6; }
-  
-#page .tag { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 19px; line-height: 1.8; color: var(--ink); border-color: var(--ink); }
-  
-.helperlabel .label { top: auto; bottom: calc(100% + .4cqw); padding: .2em .5em; line-height: 1.2; }
-  
-@media (prefers-reduced-motion: reduce) { .scene { transition: none !important; } }
-  
-details.said { margin: .2em 0 .5em; font-size: .95em; }
-  
-details.said summary { cursor: pointer; color: #3f6f96; text-decoration: underline; }
-  
-details.said p { margin: .4em 0; padding-left: .8em; border-left: 3px solid #dfe3e8; }
-  
-.fresh { font-size: .92em; color: #5a5550; margin: .2em 0 .8em; }
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Jersey+15&display=swap');
+  :root { --ink: #55606e; --accent: #5f7f93; --soft: #f4f0ea; --sun: #e8c77a; --wall: #fbf8f4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif; font-size: 18px; line-height: 1.6; color: var(--ink);
+    background: var(--wall); display: flex; flex-direction: column; min-height: 100dvh; overflow: hidden;
+  }
+  .view { flex: 1; display: grid; place-items: center; min-height: 0; overflow: hidden; }
+  .stage {
+    position: relative; overflow: hidden; container-type: inline-size; flex: none;
+    width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9;
+  }
+  /* Fill the whole window on computers and landscape screens (the picture is trimmed a little at the edges instead of leaving empty bands).
+     --cx / --cy are how much is trimmed on each side, so buttons near the edges stay on screen. */
+  :root { --cx: 0px; --cy: 0px; }
+  @media (min-aspect-ratio: 3/2) {
+    :root { --cx: calc((max(100vw, 100dvh * 16 / 9) - 100vw) / 2); --cy: calc((max(100dvh, 100vw * 9 / 16) - 100dvh) / 2); }
+    .view { position: relative; }
+    .stage { width: calc(max(100vw, 100dvh * 16 / 9) + 2px); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  }
+  .scene { position: absolute; inset: 0; transition: transform .8s ease-in, opacity .8s ease-in; transform-origin: 50% 64%; }
+  .scene.walking { transform: scale(3); opacity: 0; }
+  .scene.arriving { transform: scale(.9); opacity: 0; transition: none; }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  .spot { position: absolute; background: transparent; border: 3px dashed transparent; cursor: pointer; padding: 0; font: inherit; color: inherit; }
+  .spot:hover, .spot:focus-visible { border-color: var(--sun); background: rgba(242, 193, 78, .15); outline: none; }
+  .spot[aria-disabled="true"] { cursor: not-allowed; }
+  .spot[aria-disabled="true"]:hover, .spot[aria-disabled="true"]:focus-visible { border-color: #9aa9b5; background: rgba(154, 169, 181, .12); }
+  .label {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: -1.2cqw; white-space: nowrap; pointer-events: none;
+    font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(18px, 2.34cqw, 30px); line-height: 1.3;
+    background: var(--ink); color: #fff; padding: .6em .8em; border: 2px solid #fff;
+  }
+  #spots.small .label { font-size: clamp(8px, 1cqw, 13px); }
+  .spot.wrap .label { white-space: pre-line; width: max-content; text-align: center; line-height: 1.15; padding: .3em .55em; }
+  .spot.right .label { left: auto; right: 0; transform: none; bottom: auto; top: -3.2cqw; }
+  .spot:hover .label, .spot:focus-visible .label { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+  .spot[aria-disabled="true"] .label { background: #6f7f8c; }
+  .sign {
+    position: absolute; display: grid; place-items: center; align-content: center; pointer-events: none;
+    font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: var(--ink); line-height: 1.2; font-size: 3.61cqw;
+  }
+  .hint {
+    position: absolute; left: 50%; top: 3%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+    font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(18px, 2.15cqw, 26px); color: var(--ink);
+    background: rgba(255,255,255,.85); padding: .7em 1em; border: 2px solid var(--ink);
+  }
+  .toast {
+    position: absolute; left: 50%; top: 4%; transform: translateX(-50%); font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em;
+    font-size: clamp(10px, 1.2cqw, 15px); background: #fff; border: 3px solid var(--ink); padding: .8em 1em; white-space: nowrap;
+  }
+
+  .bar { background: #fff; border-top: 3px solid var(--ink); padding: 8px 16px; font-size: 15px; text-align: center; line-height: 1.45; }
+  .bar button { font: inherit; font-weight: 800; color: var(--accent); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  /* the sheet that opens over the room */
+  #veil { position: fixed; inset: 0; z-index: 10; background: rgba(20, 32, 46, .45); }
+  #sheet {
+    position: fixed; z-index: 11; inset: 3vh max(3vw, 12px); max-width: 1040px; margin: 0 auto; overflow: auto;
+    background: #fff; border: 4px solid var(--ink); box-shadow: 8px 8px 0 rgba(36,56,74,.35); padding: 24px clamp(16px, 3vw, 36px);
+  }
+  #sheet:focus { outline: none; }
+  #sheet h2 { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(31px, 4.68vw, 43px); color: var(--accent); line-height: 1.5; margin: 10px 0 8px; }
+  .close { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 24px; background: #fff; border: 3px solid var(--ink); padding: 10px 12px; cursor: pointer; color: var(--ink); }
+  .close:hover, .close:focus-visible { background: var(--sun); outline: none; }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 18px 0; padding: 16px; background: var(--soft); border: 3px solid var(--ink); }
+  .filters label { font-weight: 800; font-size: 16px; display: grid; gap: 4px; }
+  select { width: 100%; min-width: 0; font: inherit; padding: 10px 12px; border: 3px solid var(--ink); background: #fff; cursor: pointer; color: var(--ink); }
+  select:focus { outline: 3px solid var(--sun); }
+  .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 3px solid var(--ink); padding: 18px; box-shadow: 5px 5px 0 #e2d8cb; }
+  .card h3 { margin: 0 0 8px; font-size: 1.25rem; }
+  .tag { display: inline-block; background: var(--soft); color: var(--accent); padding: 2px 10px; margin: 0 6px 6px 0; font-size: 14px; font-weight: 800; border: 2px solid currentColor; }
+  .tier1, .tier2, .tier3 { color: #1f6b3a; background: #e6f6ea; }
+  .tier4 { color: #1d5a8c; background: #e4f0fb; }
+  .tier5 { color: #8a4b00; background: #fff1de; }
+  .card p { margin: 8px 0; }
+  .card small { color: #4f6070; display: block; font-size: 15px; }
+  .shop { display: inline-block; margin-top: 6px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); padding: 6px 12px; font-weight: 800; text-decoration: none; }
+  a { color: var(--accent); font-weight: 600; }
+  .storesign { position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #3f3a36; font-size: 2.05cqw; text-align: center; line-height: 1.2; }
+  .mallname { position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #fdf6e3; font-size: 4.49cqw; text-align: center; line-height: 1.2; letter-spacing: .05em; }
+  .doorhint { left: calc(var(--cx) + 1.5vw) !important; right: auto; top: calc(var(--cy) + 2vh) !important; width: auto !important; height: auto !important; padding: .3em .6em; position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; letter-spacing: .03em; font-size: clamp(18px, 2.34cqw, 30px); background: var(--ink); color: #fff; border: 2px solid #fff; white-space: nowrap; }
+  .postsign { position: absolute; display: grid; place-items: center; text-align: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #55606e; font-size: 1.56cqw; line-height: 1.5; padding: 0 .3cqw; }
+  .leave { position: absolute; left: calc(var(--cx) + 1.5vw); top: calc(var(--cy) + 2vh); z-index: 2; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(19px, 2.15cqw, 26px); background: #fff; color: var(--ink); border: 3px solid var(--ink); padding: .3em .6em; cursor: pointer; min-height: 44px; }
+  .leave:hover, .leave:focus-visible { background: var(--sun); outline: none; }
+  .bubble { position: absolute; left: calc(var(--cx) + 4vw); right: calc(var(--cx) + 4vw); bottom: calc(var(--cy) + 2vh); background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 1.2cqw 1.6cqw; box-shadow: 6px 6px 0 rgba(85,96,110,.25); font-size: clamp(13px, 1.25cqw, 17px); }
+  .bubble::before { content: ""; position: absolute; left: 50%; top: -16px; border: 8px solid transparent; border-bottom-color: var(--ink); transform: translateX(-50%); }
+  .bubble .say { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(22px, 2.23cqw, 30px); line-height: 1.5; margin: 0 0 .9cqw; }
+  .bubble .pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8cqw; }
+  .bubble label { display: grid; gap: 3px; font-weight: 800; background: var(--c); border: 2px solid var(--ink); border-radius: 6px; padding: .5cqw .6cqw; }
+  .bubble select { font-size: clamp(13px, 1.15cqw, 16px); padding: .4cqw .5cqw; border-width: 2px; min-height: 36px; }
+  .bubble .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2cqw; margin-top: .9cqw; }
+  .bubble button[type=submit] { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(22px, 2.15cqw, 26px); background: var(--sun); color: var(--ink); border: 3px solid var(--ink); padding: .8em 1.1em; cursor: pointer; min-height: 44px; }
+  .bubble button[type=submit]:hover, .bubble button[type=submit]:focus-visible { background: #fff; outline: 3px solid var(--sun); }
+  .hintline { font-size: clamp(12px, 1.05cqw, 15px); color: #55606e; }
+  .linkish { font: inherit; font-weight: 800; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 760px) { .bubble .pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bubble { max-height: 70%; overflow: auto; } }
+  .card .pic { background: #eef7fc; border: 2px solid var(--ink); border-radius: 6px; display: grid; place-items: center; padding: 10px; margin-bottom: 10px; }
+  .card .pic canvas { width: 160px; height: 100px; image-rendering: pixelated; }
+  .card .specs { margin: 0 0 10px; padding: 8px 10px; background: #f1f5f8; border-left: 4px solid #9ed4f5; font-size: 15px; }
+  .card .rec { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #4f6070; }
+  .card .facts { margin: 0 0 12px; display: grid; gap: 4px; font-size: 15px; }
+  .card .facts div { display: grid; grid-template-columns: 112px 1fr; gap: 6px; align-items: baseline; }
+  .card .facts dt { white-space: nowrap; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .card .facts dt::before { content: ""; width: 10px; height: 10px; flex: none; background: var(--c); border: 2px solid var(--ink); }
+  .card .facts dd { margin: 0; color: #4f6070; }
+  .card .tags .tag { color: var(--ink); border-color: var(--ink); }
+  .intro {
+    position: absolute; inset: 6% 12%; background: rgba(20, 32, 46, .92); color: #fff; border: 4px solid #fff;
+    padding: 3.2cqw 3.6cqw; overflow: auto; display: flex; flex-direction: column; gap: 1.2cqw;
+    font-size: clamp(15px, 1.55cqw, 20px); line-height: 1.5;
+  }
+  .intro h2 { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: var(--sun); font-size: clamp(26px, 3.9cqw, 47px); margin: 0; line-height: 1.4; }
+  .intro p { margin: 0; }
+  .intro b { color: var(--sun); }
+  .intro button { align-self: flex-start; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(22px, 2.53cqw, 31px); background: var(--sun); color: var(--ink); border: 3px solid #fff; padding: .9em 1.2em; cursor: pointer; margin-top: .4cqw; }
+  .intro button:hover, .intro button:focus-visible { background: #fff; outline: 3px solid var(--sun); }
+  /* the helper's full-screen pages */
+  #page { position: fixed; inset: 0; z-index: 5; overflow: auto; background: #f6f9fc; padding: 20px clamp(16px, 4vw, 56px) 40px; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; }
+  #page[hidden] { display: none; }
+  .pageback, #page .ghost { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 25px; background: #fff; color: var(--ink); border: 3px solid var(--ink); padding: 12px 14px; cursor: pointer; min-height: 44px; }
+  .pageback:hover, .pageback:focus-visible, #page .ghost:hover, #page .ghost:focus-visible { background: var(--sun); outline: none; }
+  .pagehead { display: flex; align-items: center; gap: 20px; max-width: 1100px; margin: 18px auto 8px; }
+  .portrait { width: 102px; height: 120px; image-rendering: pixelated; background: #fff; border: 3px solid var(--ink); border-radius: 8px; flex: none; }
+  .speech { position: relative; margin: 0; background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 16px 22px; font-size: clamp(26px, 3vw, 36px); line-height: 1.3; color: var(--ink); }
+  .speech::before { content: ""; position: absolute; left: -16px; top: 50%; transform: translateY(-50%); border: 8px solid transparent; border-right-color: var(--ink); }
+  .pagenote { max-width: 1100px; margin: 10px auto; font-size: 21px; line-height: 1.6; color: var(--ink); }
+  #page .linkish { font-family: inherit; }
+  .q { max-width: 1100px; margin: 14px auto; background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 14px 16px 16px; }
+  .q legend { background: var(--c); border: 3px solid var(--ink); border-radius: 6px; padding: 8px 12px; font-size: 22px; color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .chip { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 24px; line-height: 1.5; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 6px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
+  .chip:hover, .chip:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
+  .chip[aria-pressed="true"] { background: var(--c); box-shadow: inset 0 -4px 0 rgba(85,96,110,.25); }
+  .chip[aria-pressed="true"]::before { content: "\2713  "; }
+  .mailrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; color: #4f6070; }
+  .mailbtn { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 24px; line-height: 1.5; color: var(--ink); background: #fff; border: 3px dashed var(--ink); border-radius: 6px; padding: 10px 12px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  .mailbtn:hover, .mailbtn:focus-visible { background: var(--c); outline: none; }
+  .saybubble { position: absolute; transform: translateY(-100%); white-space: nowrap; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(19px, 2.34cqw, 30px); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: .8em 1em; }
+  .saybubble::after { content: ""; position: absolute; left: 1.2em; bottom: -14px; border: 7px solid transparent; border-top-color: var(--ink); }
+  .qnote { margin: 8px 0 4px; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: #4f6070; }
+  .qinfo { margin: 12px 0 0; display: grid; gap: 6px; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: #4f6070; }
+  .pagego { max-width: 1100px; margin: 20px auto 0; display: flex; flex-wrap: wrap; gap: 14px; }
+  #page .big { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 30px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); padding: 16px 20px; cursor: pointer; min-height: 52px; }
+  #page .big:hover, #page .big:focus-visible { background: #fff; outline: 3px solid var(--sun); }
+  #page .results { max-width: 1100px; margin: 16px auto; }
+  #page .card { font-family: 'Nunito', system-ui, sans-serif; }
+  #page .card h3 { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 26px; line-height: 1.6; }
+  #page .tag { font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: 19px; line-height: 1.8; color: var(--ink); border-color: var(--ink); }
+  .helperlabel .label { top: auto; bottom: calc(100% + .4cqw); padding: .2em .5em; line-height: 1.2; }
+  @media (prefers-reduced-motion: reduce) { .scene { transition: none !important; } }
+  details.said { margin: .2em 0 .5em; font-size: .95em; }
+  details.said summary { cursor: pointer; color: #3f6f96; text-decoration: underline; }
+  details.said p { margin: .4em 0; padding-left: .8em; border-left: 3px solid #dfe3e8; }
+  .fresh { font-size: .92em; color: #5a5550; margin: .2em 0 .8em; }
 </style>
 </head>
 <body>
 <div class="view">
-  
-<div class="stage" id="stage">
-    
-<div class="scene" id="scene">
-      
-<canvas id="art" width="240" height="135" aria-hidden="true"></canvas>
-      
-<div id="spots"></div>
-    
+  <div class="stage" id="stage">
+    <div class="scene" id="scene">
+      <canvas id="art" width="240" height="135" aria-hidden="true"></canvas>
+      <div id="spots"></div>
+    </div>
+  </div>
 </div>
-  
-</div>
-</div>
+
 <div id="page" hidden></div>
 <div id="veil" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" hidden></div>
+
 <script>
 // =====================================================================
 // NAMES (change these whenever you decide)
@@ -343,15 +187,12 @@ details.said p { margin: .4em 0; padding-left: .8em; border-left: 3px solid #dfe
 const CONTACT_EMAIL = "your-email@example.com";   // <- put the email you want feedback sent to here
 const MALL_NAME = "Name TBD";
 const STORES = [   // name = what the store sign says (swap in a real store name when you pick one)
-  
-{ kind: "Shoes",             name: "Shoes", color: "#9ed4f5", open: "shoes" },
-  
-{ kind: "Clothing",          name: "Clothing", color: "#ffc2d4" },
-  
-{ kind: "Accessories",       name: "Accessories", color: "#b8ebc4" },
-  
-{ kind: "Mobility aids",     name: "Mobility aids", color: "#d4c2f5" }
+  { kind: "Shoes",             name: "Shoes", color: "#9ed4f5", open: "shoes" },
+  { kind: "Clothing",          name: "Clothing", color: "#ffc2d4" },
+  { kind: "Accessories",       name: "Accessories", color: "#b8ebc4" },
+  { kind: "Mobility aids",     name: "Mobility aids", color: "#d4c2f5" }
 ];
+
 // =====================================================================
 // THE SHOES
 // To add a shoe: copy one line, paste it below, and change the details.
@@ -360,1081 +201,617 @@ const STORES = [   // name = what the store sign says (swap in a real store name
 //   link:  where the info came from.   shop: a shop link (or leave "")
 // =====================================================================
 const shoes = [
-  
-// occasion: one or more of OCCASIONS.  style: one of STYLES ("Feature" = something to look for in any style).
-  
-// mentions: how many posts or comments mentioned it across our sources (not upvotes). Count the first mention AND every reply that agrees
-  
-// ("same, these saved me", "+1", "I wear them too"). Update as you find more.
-  
-// color: colour of the little pixel shoe.  buy: the brand's own shop page.
-  
-{ shoe: "Altra Torin 7", short: "Roomy for swelling, cushy, works with an insole.", shortCons: "None posted.", brand: "Altra", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Swollen feet", condition: "Other", mentions: 4, helps: "Mentioned in 4 Reddit threads. One commenter brought it up in [“Best shoes for RA?”](https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/) and [“best sneakers for arthritic feet”](https://www.reddit.com/r/rheumatoid/comments/1p1gz92/best_sneakers_for_arthritic_feet/), saying it gives feet room to swell while staying cushy. Another person in [“Shoes for RA and flat feet”](https://www.reddit.com/r/rheumatoidarthritis/comments/1hjpjp3/shoes_for_ra_and_flat_feet/) wears it with an insole.", cons: "Nobody in those threads posted downsides.", tier: 5, source: "Reddit threads (4)", link: "https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/", buy: "https://www.altrarunning.com/en-us/pages/torin-7", color: "#a7b8c8" },
-  
-{ shoe: "HOKA Gaviota 5", short: "Comes in wide sizes, feels stable, works with insoles.", shortCons: "None posted.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Swollen feet", condition: "Rheumatoid arthritis", mentions: 4, helps: "Mentioned in 4 Reddit threads. In [“best sneakers for arthritic feet”](https://www.reddit.com/r/Thritis/comments/1p1h089/best_sneakers_for_arthritic_feet/), one commenter said, “I recently picked up a pair of Hoka Gaviota 5, they have wide sizes.” People in [“Best shoes for RA sufferer who is on their feet all day?”](https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/) talked about the wide sizing, wearing it with insoles, and how stable it feels.", cons: "Nobody in those threads posted clear downsides.", tier: 5, source: "Reddit threads (4)", link: "https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/", buy: "https://www.hoka.com/en/us/womens-everyday-running-shoes/gaviota-5/1134235.html", color: "#b9c4b4" },
-  
-{ shoe: "HOKA Rincon 3", short: "Very light, thick cushioning, comfy for wide feet.", shortCons: "Not cheap, and the newer Rincon 4 may replace it.", brand: "HOKA", occasion: ["Work", "Exercise and walks"], style: "Sneaker", symptom: "Ball-of-foot pain", condition: "Other", mentions: 1, helps: "[People with wide feet and arthritis said](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) it's super light with thick cushioning and comfy for wide feet. Bonus: fun bright colours, and it sometimes goes on sale.", cons: "Not cheap, though [people said](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) it's worth it. Also, the Rincon 4 is the newest version now, so the 3 might be harder to find.", tier: 4, source: "NRAS forum", link: "https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers", buy: "https://www.hoka.com/en/us/womens-everyday-running-shoes/rincon-4/1155131.html", color: "#d9c4c4" },
-  
-{ shoe: "HOKA Clifton 9", short: "Called the best for foot pain and a favourite for walking.", shortCons: "Pricey, sporty look for work, sizes sell out. The Clifton 10 is out now.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Heel pain", condition: "Ankylosing spondylitis", mentions: 4, helps: "Mentioned in 4 Reddit threads. In [“Shoe recommendations for PsA”](https://www.reddit.com/r/PsoriaticArthritis/comments/1runnqq/shoe_recommendations_for_psa/), one commenter said, “The best shoe for my feet pain are Hoka Clifton 9.” In [another PsA thread](https://www.reddit.com/r/PsoriaticArthritis/comments/1yn95qr/what_are_some_good_walking_shoes_for_preventing/), someone called them “my favorite” for walking.", cons: "[People on Mayo Clinic Connect said](https://connect.mayoclinic.org/comment/1360279) it's pricey, one teacher said it doesn't look very professional for work, and sizes sell out fast after sales. HOKAs don't suit every foot shape, so try them on if you can. The Clifton 10 is out now.", tier: 5, source: "Reddit threads (4)", link: "https://www.reddit.com/r/PsoriaticArthritis/comments/1runnqq/shoe_recommendations_for_psa/", buy: "https://www.hoka.com/en/ca/womens-everyday-running-gear/clifton-10/1162031.html", color: "#8e9aa6" },
-  
-{ shoe: "Birkenstock QO 500", short: "Worn for long days of standing at work.", shortCons: "None posted.", brand: "Birkenstock", occasion: ["Work"], style: "Clog", symptom: "Tired feet from standing", condition: "Rheumatoid arthritis", mentions: 2, helps: "Mentioned in 2 Reddit threads. In [“Best shoes for RA sufferer who is on their feet all day?”](https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/), one person described wearing them at work. In [a Birkenstock work-shoe thread](https://www.reddit.com/r/Birkenstocks/comments/1fo1c42/), someone said, “I love my QO500’s in white. They are meant for standing around all day in them.”", cons: "Nobody in those threads mentioned downsides.", tier: 5, source: "Reddit threads (2)", link: "https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/", buy: "https://www.birkenstock.com/us/qo-500-natural-leather/qo500-professional-naturalleather-0-rubber-u_3974.html", color: "#6b7685" },
-  
-{ shoe: "Any shoe with a rocker sole", short: "A curved sole that takes pressure off the front of your foot.", shortCons: "A feature, not one shoe. Stiff soles can feel odd at first.", brand: "", occasion: ["Everyday", "Work", "Exercise and walks"], style: "Feature", symptom: "Ball-of-foot pain", condition: "Rheumatoid arthritis", mentions: 1, helps: "A stiff, curved \"rocker\" sole rolls you forward as you walk, so the front of your foot doesn't take as much pressure. [People in arthritis forums](https://connect.mayoclinic.org/comment/1360279) recommend it along with a wide toe box.", cons: "It's a feature, not one shoe, so you'll have to try a few. Stiff soles can feel weird at first.", tier: 4, source: "Mayo Clinic Connect", link: "https://connect.mayoclinic.org/comment/1360279", buy: "", color: "#c9b8a2" },
-  
-{ shoe: "HOKA Clifton 10", short: "Very soft, like walking on clouds. Some were sent to Hoka by a foot doctor.", shortCons: "Pricey, sporty look for work, sizes sell out.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Tired feet from walking", condition: "Other", mentions: 2, helps: "[People basically call it walking on clouds](https://connect.mayoclinic.org/comment/1360279). Some had a podiatrist or surgeon tell them to go Hoka, and one person buys every new Clifton the second it drops.", cons: "[Same thread](https://connect.mayoclinic.org/comment/1360279): it's pricey, one teacher said it doesn't look very professional for work, and sizes sell out fast after sales.", tier: 4, source: "Mayo Clinic Connect", link: "https://connect.mayoclinic.org/comment/1360279", buy: "https://www.hoka.com/en/ca/womens-everyday-running-gear/clifton-10/1162031.html", color: "#a7b8c8" },
-  
-{ shoe: "HOKA Bondi (wide)", short: "Comes in wide, fits on swollen days, even with an orthotic.", shortCons: "Heavy and bulky. Some found older versions too tight or too soft.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Toe pain", condition: "Other", mentions: 1, helps: "[Someone said their podiatrist told them](https://connect.mayoclinic.org/comment/1360279) to try the Bondi in wide, and they found it super comfy. Another person said the men's wide still fits on bad swelling days, even with an orthotic in.", cons: "It's heavy and kind of bulky. Some people had a rough time with the Bondi 8: one said their feet hurt more, and another found the toe area too tight. Someone with custom orthotics said it was too soft and worked against them. Those community posts are still being double-checked.", tier: 4, source: "Mayo Clinic Connect", link: "https://connect.mayoclinic.org/comment/1360279", buy: "https://www.hoka.com/en/us/womens-everyday-running-shoes/bondi-9/1162012.html", color: "#e8e0d2" },
-  
-{ shoe: "Altra Paradigm", short: "Wide, foot-shaped toe box with decent cushioning.", shortCons: "None posted.", brand: "Altra", occasion: ["Exercise and walks"], style: "Sneaker", symptom: "Toe pain", condition: "Rheumatoid arthritis", mentions: 1, helps: "[People pointed to it](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) for the wide, foot-shaped toe box, so your toes aren't squished, plus decent cushioning.", cons: "No one listed downsides in that thread.", tier: 4, source: "NRAS forum", link: "https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers", buy: "https://www.altrarunning.com/en-us/launch/2023/paradigm-7.html", color: "#b9c4b4" },
-  
-{ shoe: "Brooks Addiction Walker", short: "Supportive and comfy for walking.", shortCons: "Popular sizes and colours sell out.", brand: "Brooks", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Tired feet from walking", condition: "Rheumatoid arthritis", mentions: 1, helps: "[A podiatrist told one member](https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy) it's really supportive and comfy for walking. Another person likes the mix of cushioning and support.", specs: "Comes in widths from Narrow up to 4E.", cons: "[People said](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) the lighter colours and popular sizes sell out a lot.", tier: 4, source: "NRAS forum", link: "https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy", buy: "https://www.brooksrunning.com/en_ca/mens/shoes/walking-shoes/addiction-walker-2/110318.html", color: "#e8e0d2" },
-  
-{ shoe: "Skechers Slip-ins", short: "Step in, no bending or laces. Light and springy.", shortCons: "Some find them too soft, tight with orthotics, or pricey.", brand: "Skechers", occasion: ["Everyday"], style: "Slip-on", symptom: "Hard to bend or tie laces", condition: "Rheumatoid arthritis", mentions: 2, helps: "You literally just step in. No bending down to tie laces! [People said](https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy) Skechers are light and springy, \"like walking on air\", and [roomy if you get the relaxed-fit ones](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers). In [this Reddit thread, “Shoes, boots, happy feet?”](https://www.reddit.com/r/rheumatoidarthritis/comments/1xtsjqu/shoes_boots_happy_feet/), someone with both the sneakers and the Mary Janes said, “I can put them on without bending over or using my hands.”", cons: "Mixed reviews on the soles. [Some people, and one podiatrist, think](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) they're too soft and bendy to really support you. One person with heel pain said the Go Walk Max Cushion helped for a while, then stopped helping. [They can feel tight with orthotic insoles](https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy), and the fancier ones cost around \u00a390 to \u00a3100.", tier: 4, source: "Arthritis Foundation reader survey", link: "https://www.arthritis.org/news/best-shoes-ra", buy: "https://www.skechers.com/skechers-slip-ins-go-walk-flex---no-hands/216491.html", color: "#8e9aa6" },
-  
-{ shoe: "Easy Spirit clogs", short: "Tall toe box, easy on and off when feet swell.", shortCons: "None posted.", brand: "Easy Spirit", occasion: ["Everyday"], style: "Clog", symptom: "Swollen feet", condition: "Rheumatoid arthritis", mentions: 1, helps: "[One reader with hammertoes](https://www.arthritis.org/news/best-shoes-ra) loves the tall toe box, and they're easy to slip on and off when your feet swell later in the day.", cons: "No downsides mentioned.", tier: 4, source: "Arthritis Foundation reader survey", link: "https://www.arthritis.org/news/best-shoes-ra", buy: "https://easyspirit.com/products/traveltime-clogs-in-grey-suede-mesh", color: "#c9b8a2" },
-  
-{ shoe: "Nike Air Monarch IV (extra wide)", short: "Extra-wide sizing with room for swelling.", shortCons: "None posted.", brand: "Nike", occasion: ["Everyday"], style: "Sneaker", symptom: "Swollen feet", condition: "Rheumatoid arthritis", mentions: 1, helps: "In [this Reddit thread, “Best shoes for RA?”](https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/), one person sized up to the extra-wide version for more toe room, and laced them loosely so their feet had space to swell.", cons: "Nobody in that thread mentioned downsides.", specs: "", tier: 5, source: "Reddit thread: “Best shoes for RA?”", link: "https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/", buy: "https://www.nike.com", color: "#a7b8c8" },
-  
-{ shoe: "Keen Targhee IV", short: "Lots of toe room, comfy for long shifts.", shortCons: "Runs large, so try them on.", brand: "Keen", occasion: ["Work", "Outdoors and travel"], style: "Boot", symptom: "Tired feet from standing", condition: "Rheumatoid arthritis", mentions: 1, helps: "In [this Reddit thread, “Best shoes for RA when you’re on your feet all day?”](https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/), someone liked the toe room and said they’re comfortable for long shifts.", cons: "The same person said, “They run large, tbh I call them my clown shoes.” Try them on, or think about sizing down.", specs: "", tier: 5, source: "Reddit thread: “Best shoes for RA when you’re on your feet all day?”", link: "https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/", buy: "https://www.keenfootwear.com", color: "#a7b8c8" },
-  
-{ shoe: "Clarks Mary Janes", short: "Size up for swelling, and the strap keeps them on.", shortCons: "None posted.", brand: "Clarks", occasion: ["Work", "Event or dressy"], style: "Flat or loafer", symptom: "Swollen feet", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Women’s comfortable shoe recommendations”](https://www.reddit.com/r/rheumatoid/comments/1c8sqct/), someone said “you can buy them bigger to accommodate swelling but the strap keeps them from coming off.”", cons: "Nobody in that thread mentioned downsides.", specs: "", tier: 5, source: "Reddit thread: “Women’s comfortable shoe recommendations”", link: "https://www.reddit.com/r/rheumatoid/comments/1c8sqct/", buy: "https://www.clarks.com", color: "#a7b8c8" },
-  
-{ shoe: "Naturalizer flats (heads up)", short: "Felt fine in the store.", shortCons: "Hurt after walking around. Test them for a while first.", warn: true, brand: "Naturalizer", occasion: ["Work"], style: "Flat or loafer", symptom: "Tired feet from walking", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Women’s dress shoes that don’t hurt?”](https://www.reddit.com/r/rheumatoidarthritis/comments/1r4o0vb/womens_dress_shoes_that_dont_hurt/), the person who posted said they felt fine when they tried them on in the store.", cons: "Then they said the flats were “killing me walking around”, with pressure along the sides of the foot and where the shoe bends. Walk around in them for a while before you commit.", specs: "", tier: 5, source: "Reddit thread: “Women’s dress shoes that don’t hurt?”", link: "https://www.reddit.com/r/rheumatoidarthritis/comments/1r4o0vb/womens_dress_shoes_that_dont_hurt/", buy: "https://www.naturalizer.com", color: "#a7b8c8" },
-  
-{ shoe: "Kate Spade x Keds sneakers", short: "A dressy sneaker someone wore to a wedding instead of formal shoes.", shortCons: "A sneaker look won't suit every dress code.", brand: "Keds", occasion: ["Event or dressy"], style: "Sneaker", symptom: "Other", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Crazy Question”](https://www.reddit.com/r/rheumatoid/comments/1dfcwe3/), one person skipped formal shoes completely: “I wore gold sparkly Kate Spade Keds to my daughter’s wedding.”", cons: "Nobody in that thread mentioned downsides, but it's a fancy-sneaker look, so it won't suit every dress code.", specs: "", tier: 5, source: "Reddit thread: “Crazy Question”", link: "https://www.reddit.com/r/rheumatoid/comments/1dfcwe3/", buy: "https://www.keds.com", color: "#a7b8c8" },
-  
-{ shoe: "HOKA (stiffer-front styles)", short: "A stiff front means less bending at the big toe.", shortCons: "Hokas don't fit every foot shape.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Toe pain", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Big toe artitis shoes ?”](https://www.reddit.com/r/rheumatoid/comments/1hg0hgb/big_toe_artitis_shoes/), someone suggested Hokas because “the front of the shoe doesn't bend as much,” which means less bending at the big toe.", cons: "Nobody in that thread mentioned downsides. HOKAs don't suit every foot shape, so try them on if you can.", specs: "", tier: 5, source: "Reddit thread: “Big toe artitis shoes ?”", link: "https://www.reddit.com/r/rheumatoid/comments/1hg0hgb/big_toe_artitis_shoes/", buy: "https://www.hoka.com", color: "#a7b8c8" },
+  // occasion: one or more of OCCASIONS.  style: one of STYLES ("Feature" = something to look for in any style).
+  // mentions: how many posts or comments mentioned it across our sources (not upvotes). Count the first mention AND every reply that agrees
+  // ("same, these saved me", "+1", "I wear them too"). Update as you find more.
+  // color: colour of the little pixel shoe.  buy: the brand's own shop page.
+  { shoe: "Altra Torin 7", short: "Roomy for swelling, cushy, works with an insole.", shortCons: "None posted.", brand: "Altra", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Swollen feet", condition: "Other", mentions: 4, helps: "Mentioned in 4 Reddit threads. One commenter brought it up in [“Best shoes for RA?”](https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/) and [“best sneakers for arthritic feet”](https://www.reddit.com/r/rheumatoid/comments/1p1gz92/best_sneakers_for_arthritic_feet/), saying it gives feet room to swell while staying cushy. Another person in [“Shoes for RA and flat feet”](https://www.reddit.com/r/rheumatoidarthritis/comments/1hjpjp3/shoes_for_ra_and_flat_feet/) wears it with an insole.", cons: "Nobody in those threads posted downsides.", tier: 5, source: "Reddit threads (4)", link: "https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/", buy: "https://www.altrarunning.com/en-us/pages/torin-7", color: "#a7b8c8" },
+  { shoe: "HOKA Gaviota 5", short: "Comes in wide sizes, feels stable, works with insoles.", shortCons: "None posted.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Swollen feet", condition: "Rheumatoid arthritis", mentions: 4, helps: "Mentioned in 4 Reddit threads. In [“best sneakers for arthritic feet”](https://www.reddit.com/r/Thritis/comments/1p1h089/best_sneakers_for_arthritic_feet/), one commenter said, “I recently picked up a pair of Hoka Gaviota 5, they have wide sizes.” People in [“Best shoes for RA sufferer who is on their feet all day?”](https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/) talked about the wide sizing, wearing it with insoles, and how stable it feels.", cons: "Nobody in those threads posted clear downsides.", tier: 5, source: "Reddit threads (4)", link: "https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/", buy: "https://www.hoka.com/en/us/womens-everyday-running-shoes/gaviota-5/1134235.html", color: "#b9c4b4" },
+  { shoe: "HOKA Rincon 3", short: "Very light, thick cushioning, comfy for wide feet.", shortCons: "Not cheap, and the newer Rincon 4 may replace it.", brand: "HOKA", occasion: ["Work", "Exercise and walks"], style: "Sneaker", symptom: "Ball-of-foot pain", condition: "Other", mentions: 1, helps: "[People with wide feet and arthritis said](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) it's super light with thick cushioning and comfy for wide feet. Bonus: fun bright colours, and it sometimes goes on sale.", cons: "Not cheap, though [people said](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) it's worth it. Also, the Rincon 4 is the newest version now, so the 3 might be harder to find.", tier: 4, source: "NRAS forum", link: "https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers", buy: "https://www.hoka.com/en/us/womens-everyday-running-shoes/rincon-4/1155131.html", color: "#d9c4c4" },
+  { shoe: "HOKA Clifton 9", short: "Called the best for foot pain and a favourite for walking.", shortCons: "Pricey, sporty look for work, sizes sell out. The Clifton 10 is out now.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Heel pain", condition: "Ankylosing spondylitis", mentions: 4, helps: "Mentioned in 4 Reddit threads. In [“Shoe recommendations for PsA”](https://www.reddit.com/r/PsoriaticArthritis/comments/1runnqq/shoe_recommendations_for_psa/), one commenter said, “The best shoe for my feet pain are Hoka Clifton 9.” In [another PsA thread](https://www.reddit.com/r/PsoriaticArthritis/comments/1yn95qr/what_are_some_good_walking_shoes_for_preventing/), someone called them “my favorite” for walking.", cons: "[People on Mayo Clinic Connect said](https://connect.mayoclinic.org/comment/1360279) it's pricey, one teacher said it doesn't look very professional for work, and sizes sell out fast after sales. HOKAs don't suit every foot shape, so try them on if you can. The Clifton 10 is out now.", tier: 5, source: "Reddit threads (4)", link: "https://www.reddit.com/r/PsoriaticArthritis/comments/1runnqq/shoe_recommendations_for_psa/", buy: "https://www.hoka.com/en/ca/womens-everyday-running-gear/clifton-10/1162031.html", color: "#8e9aa6" },
+  { shoe: "Birkenstock QO 500", short: "Worn for long days of standing at work.", shortCons: "None posted.", brand: "Birkenstock", occasion: ["Work"], style: "Clog", symptom: "Tired feet from standing", condition: "Rheumatoid arthritis", mentions: 2, helps: "Mentioned in 2 Reddit threads. In [“Best shoes for RA sufferer who is on their feet all day?”](https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/), one person described wearing them at work. In [a Birkenstock work-shoe thread](https://www.reddit.com/r/Birkenstocks/comments/1fo1c42/), someone said, “I love my QO500’s in white. They are meant for standing around all day in them.”", cons: "Nobody in those threads mentioned downsides.", tier: 5, source: "Reddit threads (2)", link: "https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/", buy: "https://www.birkenstock.com/us/qo-500-natural-leather/qo500-professional-naturalleather-0-rubber-u_3974.html", color: "#6b7685" },
+  { shoe: "Any shoe with a rocker sole", short: "A curved sole that takes pressure off the front of your foot.", shortCons: "A feature, not one shoe. Stiff soles can feel odd at first.", brand: "", occasion: ["Everyday", "Work", "Exercise and walks"], style: "Feature", symptom: "Ball-of-foot pain", condition: "Rheumatoid arthritis", mentions: 1, helps: "A stiff, curved \"rocker\" sole rolls you forward as you walk, so the front of your foot doesn't take as much pressure. [People in arthritis forums](https://connect.mayoclinic.org/comment/1360279) recommend it along with a wide toe box.", cons: "It's a feature, not one shoe, so you'll have to try a few. Stiff soles can feel weird at first.", tier: 4, source: "Mayo Clinic Connect", link: "https://connect.mayoclinic.org/comment/1360279", buy: "", color: "#c9b8a2" },
+  { shoe: "HOKA Clifton 10", short: "Very soft, like walking on clouds. Some were sent to Hoka by a foot doctor.", shortCons: "Pricey, sporty look for work, sizes sell out.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Tired feet from walking", condition: "Other", mentions: 2, helps: "[People basically call it walking on clouds](https://connect.mayoclinic.org/comment/1360279). Some had a podiatrist or surgeon tell them to go Hoka, and one person buys every new Clifton the second it drops.", cons: "[Same thread](https://connect.mayoclinic.org/comment/1360279): it's pricey, one teacher said it doesn't look very professional for work, and sizes sell out fast after sales.", tier: 4, source: "Mayo Clinic Connect", link: "https://connect.mayoclinic.org/comment/1360279", buy: "https://www.hoka.com/en/ca/womens-everyday-running-gear/clifton-10/1162031.html", color: "#a7b8c8" },
+  { shoe: "HOKA Bondi (wide)", short: "Comes in wide, fits on swollen days, even with an orthotic.", shortCons: "Heavy and bulky. Some found older versions too tight or too soft.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Toe pain", condition: "Other", mentions: 1, helps: "[Someone said their podiatrist told them](https://connect.mayoclinic.org/comment/1360279) to try the Bondi in wide, and they found it super comfy. Another person said the men's wide still fits on bad swelling days, even with an orthotic in.", cons: "It's heavy and kind of bulky. Some people had a rough time with the Bondi 8: one said their feet hurt more, and another found the toe area too tight. Someone with custom orthotics said it was too soft and worked against them. Those community posts are still being double-checked.", tier: 4, source: "Mayo Clinic Connect", link: "https://connect.mayoclinic.org/comment/1360279", buy: "https://www.hoka.com/en/us/womens-everyday-running-shoes/bondi-9/1162012.html", color: "#e8e0d2" },
+  { shoe: "Altra Paradigm", short: "Wide, foot-shaped toe box with decent cushioning.", shortCons: "None posted.", brand: "Altra", occasion: ["Exercise and walks"], style: "Sneaker", symptom: "Toe pain", condition: "Rheumatoid arthritis", mentions: 1, helps: "[People pointed to it](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) for the wide, foot-shaped toe box, so your toes aren't squished, plus decent cushioning.", cons: "No one listed downsides in that thread.", tier: 4, source: "NRAS forum", link: "https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers", buy: "https://www.altrarunning.com/en-us/launch/2023/paradigm-7.html", color: "#b9c4b4" },
+  { shoe: "Brooks Addiction Walker", short: "Supportive and comfy for walking.", shortCons: "Popular sizes and colours sell out.", brand: "Brooks", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Tired feet from walking", condition: "Rheumatoid arthritis", mentions: 1, helps: "[A podiatrist told one member](https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy) it's really supportive and comfy for walking. Another person likes the mix of cushioning and support.", specs: "Comes in widths from Narrow up to 4E.", cons: "[People said](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) the lighter colours and popular sizes sell out a lot.", tier: 4, source: "NRAS forum", link: "https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy", buy: "https://www.brooksrunning.com/en_ca/mens/shoes/walking-shoes/addiction-walker-2/110318.html", color: "#e8e0d2" },
+  { shoe: "Skechers Slip-ins", short: "Step in, no bending or laces. Light and springy.", shortCons: "Some find them too soft, tight with orthotics, or pricey.", brand: "Skechers", occasion: ["Everyday"], style: "Slip-on", symptom: "Hard to bend or tie laces", condition: "Rheumatoid arthritis", mentions: 2, helps: "You literally just step in. No bending down to tie laces! [People said](https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy) Skechers are light and springy, \"like walking on air\", and [roomy if you get the relaxed-fit ones](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers). In [this Reddit thread, “Shoes, boots, happy feet?”](https://www.reddit.com/r/rheumatoidarthritis/comments/1xtsjqu/shoes_boots_happy_feet/), someone with both the sneakers and the Mary Janes said, “I can put them on without bending over or using my hands.”", cons: "Mixed reviews on the soles. [Some people, and one podiatrist, think](https://healthunlocked.com/nras/posts/149525262/extra-wide-trainers) they're too soft and bendy to really support you. One person with heel pain said the Go Walk Max Cushion helped for a while, then stopped helping. [They can feel tight with orthotic insoles](https://healthunlocked.com/nras/posts/132060909/what-footwear-to-buy), and the fancier ones cost around \u00a390 to \u00a3100.", tier: 4, source: "Arthritis Foundation reader survey", link: "https://www.arthritis.org/news/best-shoes-ra", buy: "https://www.skechers.com/skechers-slip-ins-go-walk-flex---no-hands/216491.html", color: "#8e9aa6" },
+  { shoe: "Easy Spirit clogs", short: "Tall toe box, easy on and off when feet swell.", shortCons: "None posted.", brand: "Easy Spirit", occasion: ["Everyday"], style: "Clog", symptom: "Swollen feet", condition: "Rheumatoid arthritis", mentions: 1, helps: "[One reader with hammertoes](https://www.arthritis.org/news/best-shoes-ra) loves the tall toe box, and they're easy to slip on and off when your feet swell later in the day.", cons: "No downsides mentioned.", tier: 4, source: "Arthritis Foundation reader survey", link: "https://www.arthritis.org/news/best-shoes-ra", buy: "https://easyspirit.com/products/traveltime-clogs-in-grey-suede-mesh", color: "#c9b8a2" },
+  { shoe: "Nike Air Monarch IV (extra wide)", short: "Extra-wide sizing with room for swelling.", shortCons: "None posted.", brand: "Nike", occasion: ["Everyday"], style: "Sneaker", symptom: "Swollen feet", condition: "Rheumatoid arthritis", mentions: 1, helps: "In [this Reddit thread, “Best shoes for RA?”](https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/), one person sized up to the extra-wide version for more toe room, and laced them loosely so their feet had space to swell.", cons: "Nobody in that thread mentioned downsides.", specs: "", tier: 5, source: "Reddit thread: “Best shoes for RA?”", link: "https://www.reddit.com/r/rheumatoid/comments/1oa2tz2/best_shoes_for_ra/", buy: "https://www.nike.com", color: "#a7b8c8" },
+  { shoe: "Keen Targhee IV", short: "Lots of toe room, comfy for long shifts.", shortCons: "Runs large, so try them on.", brand: "Keen", occasion: ["Work", "Outdoors and travel"], style: "Boot", symptom: "Tired feet from standing", condition: "Rheumatoid arthritis", mentions: 1, helps: "In [this Reddit thread, “Best shoes for RA when you’re on your feet all day?”](https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/), someone liked the toe room and said they’re comfortable for long shifts.", cons: "The same person said, “They run large, tbh I call them my clown shoes.” Try them on, or think about sizing down.", specs: "", tier: 5, source: "Reddit thread: “Best shoes for RA when you’re on your feet all day?”", link: "https://www.reddit.com/r/rheumatoid/comments/1ni59ak/best_shoes_for_ra_sufferer_who_is_on_their_feet/", buy: "https://www.keenfootwear.com", color: "#a7b8c8" },
+  { shoe: "Clarks Mary Janes", short: "Size up for swelling, and the strap keeps them on.", shortCons: "None posted.", brand: "Clarks", occasion: ["Work", "Event or dressy"], style: "Flat or loafer", symptom: "Swollen feet", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Women’s comfortable shoe recommendations”](https://www.reddit.com/r/rheumatoid/comments/1c8sqct/), someone said “you can buy them bigger to accommodate swelling but the strap keeps them from coming off.”", cons: "Nobody in that thread mentioned downsides.", specs: "", tier: 5, source: "Reddit thread: “Women’s comfortable shoe recommendations”", link: "https://www.reddit.com/r/rheumatoid/comments/1c8sqct/", buy: "https://www.clarks.com", color: "#a7b8c8" },
+  { shoe: "Naturalizer flats (heads up)", short: "Felt fine in the store.", shortCons: "Hurt after walking around. Test them for a while first.", warn: true, brand: "Naturalizer", occasion: ["Work"], style: "Flat or loafer", symptom: "Tired feet from walking", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Women’s dress shoes that don’t hurt?”](https://www.reddit.com/r/rheumatoidarthritis/comments/1r4o0vb/womens_dress_shoes_that_dont_hurt/), the person who posted said they felt fine when they tried them on in the store.", cons: "Then they said the flats were “killing me walking around”, with pressure along the sides of the foot and where the shoe bends. Walk around in them for a while before you commit.", specs: "", tier: 5, source: "Reddit thread: “Women’s dress shoes that don’t hurt?”", link: "https://www.reddit.com/r/rheumatoidarthritis/comments/1r4o0vb/womens_dress_shoes_that_dont_hurt/", buy: "https://www.naturalizer.com", color: "#a7b8c8" },
+  { shoe: "Kate Spade x Keds sneakers", short: "A dressy sneaker someone wore to a wedding instead of formal shoes.", shortCons: "A sneaker look won't suit every dress code.", brand: "Keds", occasion: ["Event or dressy"], style: "Sneaker", symptom: "Other", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Crazy Question”](https://www.reddit.com/r/rheumatoid/comments/1dfcwe3/), one person skipped formal shoes completely: “I wore gold sparkly Kate Spade Keds to my daughter’s wedding.”", cons: "Nobody in that thread mentioned downsides, but it's a fancy-sneaker look, so it won't suit every dress code.", specs: "", tier: 5, source: "Reddit thread: “Crazy Question”", link: "https://www.reddit.com/r/rheumatoid/comments/1dfcwe3/", buy: "https://www.keds.com", color: "#a7b8c8" },
+  { shoe: "HOKA (stiffer-front styles)", short: "A stiff front means less bending at the big toe.", shortCons: "Hokas don't fit every foot shape.", brand: "HOKA", occasion: ["Everyday", "Exercise and walks"], style: "Sneaker", symptom: "Toe pain", condition: "Other", mentions: 1, helps: "In [this Reddit thread, “Big toe artitis shoes ?”](https://www.reddit.com/r/rheumatoid/comments/1hg0hgb/big_toe_artitis_shoes/), someone suggested Hokas because “the front of the shoe doesn't bend as much,” which means less bending at the big toe.", cons: "Nobody in that thread mentioned downsides. HOKAs don't suit every foot shape, so try them on if you can.", specs: "", tier: 5, source: "Reddit thread: “Big toe artitis shoes ?”", link: "https://www.reddit.com/r/rheumatoid/comments/1hg0hgb/big_toe_artitis_shoes/", buy: "https://www.hoka.com", color: "#a7b8c8" },
 ];
 // source types, each with the kinds of places that fall under it
 const tierNames = { 1: "Peer-reviewed research", 2: "Health organizations", 3: "Clinicians", 4: "Organization-run forums", 5: "Independent communities" };
 const tierInfo = {
-  
-1: "Research papers published in peer-reviewed journals.",
-  
-2: "Advice from national arthritis organizations and health systems, like Arthritis Society Canada, the Arthritis Foundation or Mayo Clinic.",
-  
-3: "What a rheumatologist, podiatrist, physiotherapist or other clinician said.",
-  
-4: "People sharing experiences in forums or surveys run by an organization, like Mayo Clinic Connect or the NRAS forum.",
-  
-5: "People sharing experiences on independent sites, like Reddit or The Mighty."
+  1: "Research papers published in peer-reviewed journals.",
+  2: "Advice from national arthritis organizations and health systems, like Arthritis Society Canada, the Arthritis Foundation or Mayo Clinic.",
+  3: "What a rheumatologist, podiatrist, physiotherapist or other clinician said.",
+  4: "People sharing experiences in forums or surveys run by an organization, like Mayo Clinic Connect or the NRAS forum.",
+  5: "People sharing experiences on independent sites, like Reddit or The Mighty."
 };
 // the questions the helper asks. Every option always shows, even if no shoe has it yet.
 const fields = [
-  
-{ f: "occasion",  label: "Where are you going?", short: "Occasion", color: "#ffc2d4",
-    
-options: ["Everyday", "Work", "Exercise and walks", "Event or dressy", "Outdoors and travel", "Other"], get: d => d.occasion,
-    
-extra: "Going somewhere else?", mail: "Rheum for You: an occasion to add" },
-  
-{ f: "style",     label: "Shoe style?", short: "Shoe style", color: "#9ed4f5",
-    
-options: ["Sneaker", "Slip-on", "Clog", "Sandal", "Boot", "Flat or loafer", "Heel", "Dress shoe", "Other"], get: d => [d.style],
-    
-extra: "Looking for a different style?", mail: "Rheum for You: a shoe style to add" },
-  
-{ f: "condition", label: "What condition do you have?", short: "Condition", color: "#b8ebc4",
-    
-note: "No diagnosis needed! Pick whatever sounds closest, or skip this one.",
-    
-extra: "Don't see your condition?", mail: "Rheum for You: a condition to add",
-    
-options: ["Rheumatoid arthritis", "Psoriatic arthritis", "Ankylosing spondylitis", "Juvenile idiopathic arthritis", "Osteoarthritis", "Lupus", "Fibromyalgia", "Gout", "Other"], get: d => [d.condition] },
-  
-{ f: "symptom",   label: "What's bothering you most?", short: "Symptom", color: "#d4c2f5",
-    
-options: ["Swollen feet", "Ball-of-foot pain", "Heel pain", "Toe pain", "Stiff or sore ankles", "Knee pain", "Tired feet from standing", "Tired feet from walking", "Hard to bend or tie laces", "Other"], get: d => [d.symptom],
-    
-extra: "Something else bothering you?", mail: "Rheum for You: a symptom to add" },
-  
-{ f: "tier",      label: "Want picks from a certain source?", short: "Source type", color: "#ffe3a3",
-    
-options: ["1", "2", "3", "4", "5"], name: v => tierNames[v], info: v => tierInfo[v], get: d => [String(d.tier)] }
+  { f: "occasion",  label: "Where are you going?", short: "Occasion", color: "#ffc2d4",
+    options: ["Everyday", "Work", "Exercise and walks", "Event or dressy", "Outdoors and travel", "Other"], get: d => d.occasion,
+    extra: "Going somewhere else?", mail: "Rheum for You: an occasion to add" },
+  { f: "style",     label: "Shoe style?", short: "Shoe style", color: "#9ed4f5",
+    options: ["Sneaker", "Slip-on", "Clog", "Sandal", "Boot", "Flat or loafer", "Heel", "Dress shoe", "Other"], get: d => [d.style],
+    extra: "Looking for a different style?", mail: "Rheum for You: a shoe style to add" },
+  { f: "condition", label: "What condition do you have?", short: "Condition", color: "#b8ebc4",
+    note: "No diagnosis needed! Pick whatever sounds closest, or skip this one.",
+    extra: "Don't see your condition?", mail: "Rheum for You: a condition to add",
+    options: ["Rheumatoid arthritis", "Psoriatic arthritis", "Ankylosing spondylitis", "Juvenile idiopathic arthritis", "Osteoarthritis", "Lupus", "Fibromyalgia", "Gout", "Other"], get: d => [d.condition] },
+  { f: "symptom",   label: "What's bothering you most?", short: "Symptom", color: "#d4c2f5",
+    options: ["Swollen feet", "Ball-of-foot pain", "Heel pain", "Toe pain", "Stiff or sore ankles", "Knee pain", "Tired feet from standing", "Tired feet from walking", "Hard to bend or tie laces", "Other"], get: d => [d.symptom],
+    extra: "Something else bothering you?", mail: "Rheum for You: a symptom to add" },
+  { f: "tier",      label: "Want picks from a certain source?", short: "Source type", color: "#ffe3a3",
+    options: ["1", "2", "3", "4", "5"], name: v => tierNames[v], info: v => tierInfo[v], get: d => [String(d.tier)] }
 ];
+
 // =====================================================================
 // PIXEL DRAWING TOOLS (a tiny 240 x 135 grid, blown up to full screen)
 // =====================================================================
 const ctx = document.getElementById("art").getContext("2d");
 const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
-  
-return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+  return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
 function leafy(x, y, k = 1) {
-  
-r(x, y - 13 * k, 1, 13 * k, "#3f7a4a");
-  
-[[-7,-5],[-10,-9],[-5,-11],[-1,-16],[3,-10],[6,-6],[5,-14],[-3,-7],[1,-20],[-8,-15],[8,-11],[-4,-19]].forEach(([dx, dy], i) => {
-    
-r(x + dx * k, y + dy * k, 5 * k, 2, i % 2 ? "#5e9e62" : "#4b8a54"); r(x + dx * k + (dx < 0 ? 0 : 3), y + dy * k - 1, 2, 1, "#7bbf7a");
-  
-});
+  r(x, y - 13 * k, 1, 13 * k, "#3f7a4a");
+  [[-7,-5],[-10,-9],[-5,-11],[-1,-16],[3,-10],[6,-6],[5,-14],[-3,-7],[1,-20],[-8,-15],[8,-11],[-4,-19]].forEach(([dx, dy], i) => {
+    r(x + dx * k, y + dy * k, 5 * k, 2, i % 2 ? "#5e9e62" : "#4b8a54"); r(x + dx * k + (dx < 0 ? 0 : 3), y + dy * k - 1, 2, 1, "#7bbf7a");
+  });
 }
+
 // ---------- the sky follows the visitor's clock: sunrise about 6 AM, sundown about 6 PM ----------
 function sky() {
-  
-const forced = new URLSearchParams(location.search).get("hour");   // try yoursite/?hour=12 to preview other times
-  
-const h = forced !== null ? +forced : new Date().getHours();
-  
-if (h >= 19 || h < 6) return { t: "night",  top: "#34477a", bottom: "#6f86bd" };
-  
-if (h < 8)            return { t: "dawn",   top: "#8fb8de", bottom: "#f9c98b" };
-  
-if (h < 17)           return { t: "day",    top: "#5fb2e8", bottom: "#cdeafb" };
-  
-return                       { t: "sunset", top: "#4d4f8c", bottom: "#f6a96b" };
+  const forced = new URLSearchParams(location.search).get("hour");   // try yoursite/?hour=12 to preview other times
+  const h = forced !== null ? +forced : new Date().getHours();
+  if (h >= 19 || h < 6) return { t: "night",  top: "#34477a", bottom: "#6f86bd" };
+  if (h < 8)            return { t: "dawn",   top: "#8fb8de", bottom: "#f9c98b" };
+  if (h < 17)           return { t: "day",    top: "#5fb2e8", bottom: "#cdeafb" };
+  return                       { t: "sunset", top: "#4d4f8c", bottom: "#f6a96b" };
 }
 function drawSky(x, y, w, h, sk, big) {
-  
-const n = 7;
-  
-ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  
-for (let i = 0; i < n; i++) r(x, y + Math.floor(h * i / n), w, Math.ceil(h / n) + 1, mix(sk.top, sk.bottom, i / (n - 1)));
-  
-if (sk.t === "night") {
-    
-for (let i = 0; i < (big ? 40 : 12); i++) r(x + (i * 53) % w, y + (i * 29) % Math.max(1, h - 4), 1, 1, i % 3 ? "#ffffff" : "#c9d8ff");
-    
-if (big) { r(196, 10, 8, 8, "#fdf6d8"); r(194, 12, 2, 4, "#fdf6d8"); r(200, 10, 4, 3, "#e8dfb8"); }
-  
-} else if (sk.t === "day") {
-    
-if (big) { r(200, 8, 12, 12, "#ffe27a"); r(198, 10, 16, 8, "#ffe27a"); }
-    
-[[30, 14], [130, 8], [170, 22]].forEach(([cx, cy]) => { if (big || cx < w) { r(x + cx % w, y + cy % h, 16, 3, "#ffffff"); r(x + cx % w + 4, y + cy % h - 2, 8, 2, "#ffffff"); } });
-  
-} else if (big) { r(30, 70, 14, 7, sk.t === "dawn" ? "#ffd27a" : "#ffb26b"); r(28, 72, 18, 5, sk.t === "dawn" ? "#ffd27a" : "#ffb26b"); }
-  
-ctx.restore();
+  const n = 7;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  for (let i = 0; i < n; i++) r(x, y + Math.floor(h * i / n), w, Math.ceil(h / n) + 1, mix(sk.top, sk.bottom, i / (n - 1)));
+  if (sk.t === "night") {
+    for (let i = 0; i < (big ? 40 : 12); i++) r(x + (i * 53) % w, y + (i * 29) % Math.max(1, h - 4), 1, 1, i % 3 ? "#ffffff" : "#c9d8ff");
+    if (big) { r(196, 10, 8, 8, "#fdf6d8"); r(194, 12, 2, 4, "#fdf6d8"); r(200, 10, 4, 3, "#e8dfb8"); }
+  } else if (sk.t === "day") {
+    if (big) { r(200, 8, 12, 12, "#ffe27a"); r(198, 10, 16, 8, "#ffe27a"); }
+    [[30, 14], [130, 8], [170, 22]].forEach(([cx, cy]) => { if (big || cx < w) { r(x + cx % w, y + cy % h, 16, 3, "#ffffff"); r(x + cx % w + 4, y + cy % h - 2, 8, 2, "#ffffff"); } });
+  } else if (big) { r(30, 70, 14, 7, sk.t === "dawn" ? "#ffd27a" : "#ffb26b"); r(28, 72, 18, 5, sk.t === "dawn" ? "#ffd27a" : "#ffb26b"); }
+  ctx.restore();
 }
+
 // ---------- scene 1: outside the mall ----------
 let doorOpen = 0;
 function drawOutside() {
-  
-const sk = sky(), night = sk.t === "night", lit = night || sk.t === "sunset";
-  
-drawSky(0, 0, 240, 108, sk, true);
-  
-// building
-  
-r(14, 44, 212, 64, "#fdfbf7");
-  
-// wings: flat modern roof with a dark metal coping and a soft shadow line under it
-  
-r(10, 37, 220, 2, "#3e4752"); r(12, 39, 216, 6, "#55606e"); r(12, 41, 216, 1, "#66717f"); r(14, 45, 212, 1, "#e3ddd4");
-  
-// centre block: taller parapet with coping, a slim trim band and a shadow
-  
-r(78, 16, 84, 92, "#f3efe9");
-  
-r(74, 8, 92, 2, "#3e4752"); r(76, 10, 88, 7, "#55606e"); r(76, 12, 88, 1, "#66717f"); r(78, 17, 84, 1, "#ddd6cc");
-  
-for (let x = 80; x < 162; x += 6) r(x, 14, 3, 1, "#4a535e");
-  
-r(86, 21, 68, 18, "#55606e"); r(88, 23, 64, 14, "#66717f");        // sign space for the mall name
-  
-for (let x = 20; x < 226; x += 8) if (x < 78 || x > 160) r(x, 46, 4, 2, "#ebe7e1");
-  
-// side display windows with awnings
-  
-[[22, "#ffc2d4"], [50, "#9ed4f5"], [170, "#b8ebc4"], [198, "#d4c2f5"]].forEach(([x, c], i) => {
-    
-r(x - 1, 60, 24, 4, c); for (let k = 0; k < 24; k += 4) { r(x - 1 + k, 60, 2, 4, "#fdf6e3"); r(x + k, 64, 2, 1, c); }
-    
-r(x, 65, 22, 31, "#55606e"); r(x + 2, 67, 18, 27, lit ? "#f0ebe4" : "#ece8e2");          // soft white light inside
-    
-r(x + 2, 67, 18, 2, "rgba(255,255,255,.6)"); r(x + 3, 69, 2, 9, "rgba(255,255,255,.8)");
-    
-r(x - 1, 95, 24, 2, "#a39589");
-    
-const cx = x + 11;
-    
-// small items sitting on a little shelf, with plenty of white space around them
-    
-r(cx - 6, 91, 12, 1, "#c9a57a");
-    
-if (i === 0) {                                   // clothing: folded soft pull-on pants
-      
-r(cx - 4, 86, 8, 5, "#e3b8c4"); r(cx - 4, 87, 8, 1, "rgba(255,255,255,.55)"); r(cx - 1, 88, 2, 1, "#fdfcfa");
-    
-}
-    
-if (i === 1) {                                   // shoes: a cushioned walking sneaker
-      
-r(cx - 4, 89, 9, 2, "#f4f1ea"); r(cx - 3, 86, 4, 3, "#7ec4ef"); r(cx + 1, 87, 3, 2, "#7ec4ef"); r(cx - 3, 85, 2, 1, "#7ec4ef");
-      
-r(cx, 86, 1, 1, "#fdfcfa"); r(cx + 2, 87, 1, 1, "#fdfcfa");
-    
-}
-    
-if (i === 2) {                                   // accessories: a pair of compression gloves
-      
-[[-4, "#b8d8bf"], [1, "#9ecaa8"]].forEach(([o, g]) => { r(cx + o, 85, 3, 4, g); r(cx + o, 89, 3, 2, "#7fae8a"); r(cx + o, 83, 1, 2, g); r(cx + o + 2, 83, 1, 2, g); });
-    
-}
-    
-if (i === 3) {                                   // comfort: a soft seat cushion and a heat pack
-      
-r(cx - 5, 88, 7, 3, "#d4c2f5"); r(cx - 5, 88, 7, 1, "rgba(255,255,255,.5)");
-      
-r(cx + 3, 87, 3, 4, "#f2b8a0"); r(cx + 3, 88, 3, 1, "#e89a80");
-    
-}
-  
-});
-  
-// boutique entrance: scalloped awning, gold frame, arched transom, sliding glass doors
-  
-r(90, 42, 60, 8, "#55606e"); for (let k = 0; k < 60; k += 6) { r(93 + k, 42, 3, 8, "#fdf6e3"); r(90 + k, 50, 6, 1, k % 12 ? "#fdf6e3" : "#55606e"); r(91 + k, 51, 4, 1, k % 12 ? "#fdf6e3" : "#55606e"); }
-  
-r(96, 53, 48, 55, "#a39589"); r(96, 53, 48, 1, "#cbbfb3"); r(96, 53, 1, 55, "#bcaea1"); r(143, 53, 1, 55, "#7d7066"); r(98, 55, 44, 53, "#55606e");   // brushed-metal frame
-  
-r(100, 56, 40, 6, lit ? "#ebe5dd" : "#d3d0cb"); r(100, 56, 4, 2, "#55606e"); r(136, 56, 4, 2, "#55606e"); r(100, 58, 2, 1, "#55606e"); r(138, 58, 2, 1, "#55606e");
-  
-r(119, 56, 2, 6, "#55606e"); r(109, 57, 1, 5, "#55606e"); r(130, 57, 1, 5, "#55606e");
-  
-r(98, 62, 44, 2, "#a39589");
-  
-r(100, 64, 40, 44, "#f6f5f1"); r(100, 96, 40, 12, "#e4e1da"); r(112, 70, 16, 3, "#e9e6df");
-  
-const off = Math.round(18 * doorOpen), glass = night ? "#e8e2da" : "#d3d0cb";
-  
-if (20 - off > 0) {
-    
-r(100, 64, 20 - off, 44, "#55606e"); if (20 - off > 4) r(102, 66, 16 - off, 40, glass);
-    
-r(120 + off, 64, 20 - off, 44, "#55606e"); if (20 - off > 4) r(122 + off, 66, 16 - off, 40, glass);
-    
-r(116 - off, 78, 2, 14, "#a39589"); r(122 + off, 78, 2, 14, "#a39589");
-    
-if (off < 6) { r(104, 68, 3, 14, "rgba(255,255,255,.45)"); r(125, 68, 3, 14, "rgba(255,255,255,.45)"); }
-  
-}
-  
-// topiary planters
-  
-[[82, 108], [148, 108]].forEach(([x, y]) => {
-    
-r(x, y - 10, 10, 10, "#55606e"); r(x - 1, y - 11, 12, 2, "#a39589");
-    
-r(x + 4, y - 18, 2, 7, "#7a5a3a");
-    
-r(x + 2, y - 27, 6, 1, "#4b8a54"); r(x + 1, y - 26, 8, 8, "#4b8a54"); r(x, y - 24, 10, 4, "#4b8a54"); r(x + 2, y - 18, 6, 1, "#4b8a54");
-    
-r(x + 2, y - 25, 3, 2, "#7bbf7a"); r(x + 6, y - 21, 2, 1, "#3f7a4a");
-  
-});
-  
-// pavement and road
-  
-r(0, 108, 240, 14, "#cfd6dc"); for (let x = 0; x < 240; x += 20) r(x, 108, 1, 14, "#b9c3cc");
-  
-r(0, 122, 240, 13, "#5d6670");
-  
-// three wide, shallow steps up to the door, with handrails on both sides
-  
-[[100, 108, 40], [98, 113, 44], [96, 118, 48]].forEach(([x, y, w]) => {
-    
-r(x, y, w, 2, "#e2ddd5");            // tread (top of the step)
-    
-r(x, y + 2, w, 3, "#bdb6ac");        // riser (front of the step)
-    
-r(x, y + 4, w, 1, "#a79f95");
-  
-});
-  
-r(96, 121, 48, 1, "#a79f95");
-  
-[[95, 103], [144, 103]].forEach(([x, y]) => { r(x, y, 1, 19, "#7d7066"); r(x - 1, y, 3, 1, "#a39589"); });   // handrail posts
-  
-// small, understated sign stand with the disclaimer
-  
-r(189, 110, 2, 10, "#55606e"); r(184, 119, 12, 2, "#55606e");
-  
-r(168, 92, 44, 19, "#55606e"); r(169, 93, 42, 17, "#fdfbf7"); r(170, 94, 40, 1, "#a39589"); r(170, 108, 40, 1, "#a39589");
-  
-if (night) { ctx.fillStyle = "rgba(20,30,60,.05)"; ctx.fillRect(0, 40, 240, 95); }
-  
-if (night && shoot) {                                                    // the occasional shooting star
-    
-for (let k = 0; k < 22; k++) { ctx.fillStyle = `rgba(255,250,230,${(1 - k / 22).toFixed(2)})`; ctx.fillRect(Math.round(shoot.x - shoot.dir * k * 2), Math.round(shoot.y - k * 0.12), 2, 1); }
-    
-r(Math.round(shoot.x), Math.round(shoot.y) - 1, 2, 2, "#ffffff");
-  
-}
+  const sk = sky(), night = sk.t === "night", lit = night || sk.t === "sunset";
+  drawSky(0, 0, 240, 108, sk, true);
+  // building
+  r(14, 44, 212, 64, "#fdfbf7");
+  // wings: flat modern roof with a dark metal coping and a soft shadow line under it
+  r(10, 37, 220, 2, "#3e4752"); r(12, 39, 216, 6, "#55606e"); r(12, 41, 216, 1, "#66717f"); r(14, 45, 212, 1, "#e3ddd4");
+  // centre block: taller parapet with coping, a slim trim band and a shadow
+  r(78, 16, 84, 92, "#f3efe9");
+  r(74, 8, 92, 2, "#3e4752"); r(76, 10, 88, 7, "#55606e"); r(76, 12, 88, 1, "#66717f"); r(78, 17, 84, 1, "#ddd6cc");
+  for (let x = 80; x < 162; x += 6) r(x, 14, 3, 1, "#4a535e");
+  r(86, 21, 68, 18, "#55606e"); r(88, 23, 64, 14, "#66717f");        // sign space for the mall name
+  for (let x = 20; x < 226; x += 8) if (x < 78 || x > 160) r(x, 46, 4, 2, "#ebe7e1");
+  // side display windows with awnings
+  [[22, "#ffc2d4"], [50, "#9ed4f5"], [170, "#b8ebc4"], [198, "#d4c2f5"]].forEach(([x, c], i) => {
+    r(x - 1, 60, 24, 4, c); for (let k = 0; k < 24; k += 4) { r(x - 1 + k, 60, 2, 4, "#fdf6e3"); r(x + k, 64, 2, 1, c); }
+    r(x, 65, 22, 31, "#55606e"); r(x + 2, 67, 18, 27, lit ? "#f0ebe4" : "#ece8e2");          // soft white light inside
+    r(x + 2, 67, 18, 2, "rgba(255,255,255,.6)"); r(x + 3, 69, 2, 9, "rgba(255,255,255,.8)");
+    r(x - 1, 95, 24, 2, "#a39589");
+    const cx = x + 11;
+    // small items sitting on a little shelf, with plenty of white space around them
+    r(cx - 6, 91, 12, 1, "#c9a57a");
+    if (i === 0) {                                   // clothing: folded soft pull-on pants
+      r(cx - 4, 86, 8, 5, "#e3b8c4"); r(cx - 4, 87, 8, 1, "rgba(255,255,255,.55)"); r(cx - 1, 88, 2, 1, "#fdfcfa");
+    }
+    if (i === 1) {                                   // shoes: a cushioned walking sneaker
+      r(cx - 4, 89, 9, 2, "#f4f1ea"); r(cx - 3, 86, 4, 3, "#7ec4ef"); r(cx + 1, 87, 3, 2, "#7ec4ef"); r(cx - 3, 85, 2, 1, "#7ec4ef");
+      r(cx, 86, 1, 1, "#fdfcfa"); r(cx + 2, 87, 1, 1, "#fdfcfa");
+    }
+    if (i === 2) {                                   // accessories: a pair of compression gloves
+      [[-4, "#b8d8bf"], [1, "#9ecaa8"]].forEach(([o, g]) => { r(cx + o, 85, 3, 4, g); r(cx + o, 89, 3, 2, "#7fae8a"); r(cx + o, 83, 1, 2, g); r(cx + o + 2, 83, 1, 2, g); });
+    }
+    if (i === 3) {                                   // comfort: a soft seat cushion and a heat pack
+      r(cx - 5, 88, 7, 3, "#d4c2f5"); r(cx - 5, 88, 7, 1, "rgba(255,255,255,.5)");
+      r(cx + 3, 87, 3, 4, "#f2b8a0"); r(cx + 3, 88, 3, 1, "#e89a80");
+    }
+  });
+  // boutique entrance: scalloped awning, gold frame, arched transom, sliding glass doors
+  r(90, 42, 60, 8, "#55606e"); for (let k = 0; k < 60; k += 6) { r(93 + k, 42, 3, 8, "#fdf6e3"); r(90 + k, 50, 6, 1, k % 12 ? "#fdf6e3" : "#55606e"); r(91 + k, 51, 4, 1, k % 12 ? "#fdf6e3" : "#55606e"); }
+  r(96, 53, 48, 55, "#a39589"); r(96, 53, 48, 1, "#cbbfb3"); r(96, 53, 1, 55, "#bcaea1"); r(143, 53, 1, 55, "#7d7066"); r(98, 55, 44, 53, "#55606e");   // brushed-metal frame
+  r(100, 56, 40, 6, lit ? "#ebe5dd" : "#d3d0cb"); r(100, 56, 4, 2, "#55606e"); r(136, 56, 4, 2, "#55606e"); r(100, 58, 2, 1, "#55606e"); r(138, 58, 2, 1, "#55606e");
+  r(119, 56, 2, 6, "#55606e"); r(109, 57, 1, 5, "#55606e"); r(130, 57, 1, 5, "#55606e");
+  r(98, 62, 44, 2, "#a39589");
+  r(100, 64, 40, 44, "#f6f5f1"); r(100, 96, 40, 12, "#e4e1da"); r(112, 70, 16, 3, "#e9e6df");
+  const off = Math.round(18 * doorOpen), glass = night ? "#e8e2da" : "#d3d0cb";
+  if (20 - off > 0) {
+    r(100, 64, 20 - off, 44, "#55606e"); if (20 - off > 4) r(102, 66, 16 - off, 40, glass);
+    r(120 + off, 64, 20 - off, 44, "#55606e"); if (20 - off > 4) r(122 + off, 66, 16 - off, 40, glass);
+    r(116 - off, 78, 2, 14, "#a39589"); r(122 + off, 78, 2, 14, "#a39589");
+    if (off < 6) { r(104, 68, 3, 14, "rgba(255,255,255,.45)"); r(125, 68, 3, 14, "rgba(255,255,255,.45)"); }
+  }
+  // topiary planters
+  [[82, 108], [148, 108]].forEach(([x, y]) => {
+    r(x, y - 10, 10, 10, "#55606e"); r(x - 1, y - 11, 12, 2, "#a39589");
+    r(x + 4, y - 18, 2, 7, "#7a5a3a");
+    r(x + 2, y - 27, 6, 1, "#4b8a54"); r(x + 1, y - 26, 8, 8, "#4b8a54"); r(x, y - 24, 10, 4, "#4b8a54"); r(x + 2, y - 18, 6, 1, "#4b8a54");
+    r(x + 2, y - 25, 3, 2, "#7bbf7a"); r(x + 6, y - 21, 2, 1, "#3f7a4a");
+  });
+  // pavement and road
+  r(0, 108, 240, 14, "#cfd6dc"); for (let x = 0; x < 240; x += 20) r(x, 108, 1, 14, "#b9c3cc");
+  r(0, 122, 240, 13, "#5d6670");
+  // three wide, shallow steps up to the door, with handrails on both sides
+  [[100, 108, 40], [98, 113, 44], [96, 118, 48]].forEach(([x, y, w]) => {
+    r(x, y, w, 2, "#e2ddd5");            // tread (top of the step)
+    r(x, y + 2, w, 3, "#bdb6ac");        // riser (front of the step)
+    r(x, y + 4, w, 1, "#a79f95");
+  });
+  r(96, 121, 48, 1, "#a79f95");
+  [[95, 103], [144, 103]].forEach(([x, y]) => { r(x, y, 1, 19, "#7d7066"); r(x - 1, y, 3, 1, "#a39589"); });   // handrail posts
+  // small, understated sign stand with the disclaimer
+  r(189, 110, 2, 10, "#55606e"); r(184, 119, 12, 2, "#55606e");
+  r(168, 92, 44, 19, "#55606e"); r(169, 93, 42, 17, "#fdfbf7"); r(170, 94, 40, 1, "#a39589"); r(170, 108, 40, 1, "#a39589");
+  if (night) { ctx.fillStyle = "rgba(20,30,60,.05)"; ctx.fillRect(0, 40, 240, 95); }
+  if (night && shoot) {                                                    // the occasional shooting star
+    for (let k = 0; k < 22; k++) { ctx.fillStyle = `rgba(255,250,230,${(1 - k / 22).toFixed(2)})`; ctx.fillRect(Math.round(shoot.x - shoot.dir * k * 2), Math.round(shoot.y - k * 0.12), 2, 1); }
+    r(Math.round(shoot.x), Math.round(shoot.y) - 1, 2, 2, "#ffffff");
+  }
 }
 let shoot = null;
 setInterval(() => {
-  
-if (current !== "outside" || calm || doorOpen > 0 || sky().t !== "night") return;
-  
-if (!shoot) { if (Math.random() > 0.006) return; const dir = Math.random() < 0.5 ? 1 : -1; shoot = { dir, x: dir > 0 ? -6 : 246, y: 1 + Math.random() * 3 }; }
-  
-shoot.x += 5 * shoot.dir; shoot.y += 0.12;                        // streaks all the way across the sky, above the roofline
-  
-if (shoot.x < -50 || shoot.x > 290) shoot = null;
-  
-drawOutside();
+  if (current !== "outside" || calm || doorOpen > 0 || sky().t !== "night") return;
+  if (!shoot) { if (Math.random() > 0.006) return; const dir = Math.random() < 0.5 ? 1 : -1; shoot = { dir, x: dir > 0 ? -6 : 246, y: 1 + Math.random() * 3 }; }
+  shoot.x += 5 * shoot.dir; shoot.y += 0.12;                        // streaks all the way across the sky, above the roofline
+  if (shoot.x < -50 || shoot.x > 290) shoot = null;
+  drawOutside();
 }, 60);
+
 // ---------- scene 2: inside the mall ----------
 const storeX = [8, 66, 124, 182];
 let tick = 0;
 function drawInside() {
-  
-const sk = sky();
-  
-// ceiling with skylight
-  
-r(0, 0, 240, 22, "#fdfcfa");
-  
-drawSky(50, 3, 140, 15, sk, false);
-  
-r(48, 1, 144, 2, "#55606e"); r(48, 18, 144, 2, "#55606e"); r(48, 1, 2, 19, "#55606e"); r(190, 1, 2, 19, "#55606e");   // one big skylight
-  
-for (let x = 78; x < 190; x += 28) r(x, 3, 1, 15, "#55606e"); r(50, 10, 140, 1, "#55606e");   // window grid
-  
-r(0, 22, 240, 3, "#55606e");
-  
-// wall
-  
-r(0, 25, 240, 69, "#fbf8f4");
-  
-// stores
-  
-STORES.forEach((st, i) => {
-    
-const x = storeX[i];
-    
-r(x, 30, 50, 64, "#55606e");
-    
-r(x + 2, 32, 46, 10, st.color);                                   // sign band
-    
-r(x + 3, 45, 27, 47, "#eef6fb"); r(x + 32, 50, 14, 42, "#d3e6f2"); r(x + 43, 68, 1, 6, "#55606e");
-    
-r(x + 5, 47, 3, 12, "rgba(255,255,255,.7)");
-    
-if (i === 0) {                                                    // shoes on shelves
-      
-[60, 72, 84].forEach((y, row) => { r(x + 4, y + 1, 25, 1, "#c9a57a");
-        
-for (let k = 0; k < 3; k++) { const c = ["#f4efe6", "#e07a5f", "#7ec4ef", "#e8c77a", "#7f9db0", "#a9c2ab", "#ff9f6b", "#ffffff", "#55606e"][row * 3 + k];
-          
-[0, 4].forEach(o => { r(x + 6 + k * 8 + o, y - 2, 2, 2, c); r(x + 6 + k * 8 + o, y - 1, 3, 1, c); r(x + 6 + k * 8 + o, y, 4, 1, c); }); } });
-    
-} else if (i === 1) {                                             // dresses
-      
-// comfy pull-on pants: soft elastic waist, drawstring, roomy legs
-      
-[["#b8c0c8", 5], ["#e3c4c4", 17]].forEach(([c, o]) => {
-        
-r(x + o + 3, 66, 4, 1, "#9aa6b0"); r(x + o + 4, 64, 2, 2, "#9aa6b0");                        // hanger
-        
-r(x + o, 67, 10, 3, c); r(x + o, 68, 10, 1, "rgba(255,255,255,.45)");                        // elastic waistband
-        
-r(x + o + 4, 70, 1, 3, "#fdfcfa"); r(x + o + 6, 70, 1, 3, "#fdfcfa");                         // drawstring
-        
-r(x + o, 70, 4, 19, c); r(x + o + 6, 70, 4, 19, c); r(x + o + 4, 70, 2, 4, c);               // wide legs
-        
-r(x + o, 88, 4, 2, "rgba(0,0,0,.12)"); r(x + o + 6, 88, 4, 2, "rgba(0,0,0,.12)");             // soft cuffs
-      
-});
-    
-} else if (i === 2) {                                             // shirts and trousers
-      
-// compression gloves on a stand
-      
-[[5, "#b8d8bf"], [15, "#9ecaa8"]].forEach(([o, g]) => {
-        
-r(x + o, 58, 7, 10, g); r(x + o, 68, 7, 4, "#7fae8a");
-        
-for (let f = 0; f < 4; f++) r(x + o + f * 2, 53 + (f === 0 || f === 3 ? 1 : 0), 1, 5, g);
-        
-r(x + o - 1, 60, 1, 4, g);
-      
-});
-      
-// soft scarf, folded
-      
-r(x + 7, 80, 14, 3, "#d9a5a0"); r(x + 7, 83, 14, 3, "#e8c77a"); r(x + 7, 86, 14, 3, "#d9a5a0");
-      
-r(x + 4, 89, 22, 2, "#c9a57a");
-    
-} else {                                                          // comfort: seat cushion, heat pack, cozy socks
-      
-r(x + 5, 80, 14, 5, "#d4c2f5"); r(x + 5, 80, 14, 1, "rgba(255,255,255,.5)"); r(x + 6, 85, 12, 2, "#bfa9e6");
-      
-r(x + 8, 62, 10, 8, "#f2b8a0"); r(x + 8, 64, 10, 1, "#e89a80"); r(x + 8, 67, 10, 1, "#e89a80");
-      
-r(x + 20, 70, 4, 9, "#9ed4f5"); r(x + 20, 77, 7, 3, "#9ed4f5"); r(x + 20, 72, 4, 1, "#fdfcfa");
-      
-r(x + 4, 89, 22, 2, "#c9a57a");
-    
+  const sk = sky();
+  // ceiling with skylight
+  r(0, 0, 240, 22, "#fdfcfa");
+  drawSky(50, 3, 140, 15, sk, false);
+  r(48, 1, 144, 2, "#55606e"); r(48, 18, 144, 2, "#55606e"); r(48, 1, 2, 19, "#55606e"); r(190, 1, 2, 19, "#55606e");   // one big skylight
+  for (let x = 78; x < 190; x += 28) r(x, 3, 1, 15, "#55606e"); r(50, 10, 140, 1, "#55606e");   // window grid
+  r(0, 22, 240, 3, "#55606e");
+  // wall
+  r(0, 25, 240, 69, "#fbf8f4");
+  // stores
+  STORES.forEach((st, i) => {
+    const x = storeX[i];
+    r(x, 30, 50, 64, "#55606e");
+    r(x + 2, 32, 46, 10, st.color);                                   // sign band
+    r(x + 3, 45, 27, 47, "#eef6fb"); r(x + 32, 50, 14, 42, "#d3e6f2"); r(x + 43, 68, 1, 6, "#55606e");
+    r(x + 5, 47, 3, 12, "rgba(255,255,255,.7)");
+    if (i === 0) {                                                    // shoes on shelves
+      [60, 72, 84].forEach((y, row) => { r(x + 4, y + 1, 25, 1, "#c9a57a");
+        for (let k = 0; k < 3; k++) { const c = ["#f4efe6", "#e07a5f", "#7ec4ef", "#e8c77a", "#7f9db0", "#a9c2ab", "#ff9f6b", "#ffffff", "#55606e"][row * 3 + k];
+          [0, 4].forEach(o => { r(x + 6 + k * 8 + o, y - 2, 2, 2, c); r(x + 6 + k * 8 + o, y - 1, 3, 1, c); r(x + 6 + k * 8 + o, y, 4, 1, c); }); } });
+    } else if (i === 1) {                                             // dresses
+      // comfy pull-on pants: soft elastic waist, drawstring, roomy legs
+      [["#b8c0c8", 5], ["#e3c4c4", 17]].forEach(([c, o]) => {
+        r(x + o + 3, 66, 4, 1, "#9aa6b0"); r(x + o + 4, 64, 2, 2, "#9aa6b0");                        // hanger
+        r(x + o, 67, 10, 3, c); r(x + o, 68, 10, 1, "rgba(255,255,255,.45)");                        // elastic waistband
+        r(x + o + 4, 70, 1, 3, "#fdfcfa"); r(x + o + 6, 70, 1, 3, "#fdfcfa");                         // drawstring
+        r(x + o, 70, 4, 19, c); r(x + o + 6, 70, 4, 19, c); r(x + o + 4, 70, 2, 4, c);               // wide legs
+        r(x + o, 88, 4, 2, "rgba(0,0,0,.12)"); r(x + o + 6, 88, 4, 2, "rgba(0,0,0,.12)");             // soft cuffs
+      });
+    } else if (i === 2) {                                             // shirts and trousers
+      // compression gloves on a stand
+      [[5, "#b8d8bf"], [15, "#9ecaa8"]].forEach(([o, g]) => {
+        r(x + o, 58, 7, 10, g); r(x + o, 68, 7, 4, "#7fae8a");
+        for (let f = 0; f < 4; f++) r(x + o + f * 2, 53 + (f === 0 || f === 3 ? 1 : 0), 1, 5, g);
+        r(x + o - 1, 60, 1, 4, g);
+      });
+      // soft scarf, folded
+      r(x + 7, 80, 14, 3, "#d9a5a0"); r(x + 7, 83, 14, 3, "#e8c77a"); r(x + 7, 86, 14, 3, "#d9a5a0");
+      r(x + 4, 89, 22, 2, "#c9a57a");
+    } else {                                                          // comfort: seat cushion, heat pack, cozy socks
+      r(x + 5, 80, 14, 5, "#d4c2f5"); r(x + 5, 80, 14, 1, "rgba(255,255,255,.5)"); r(x + 6, 85, 12, 2, "#bfa9e6");
+      r(x + 8, 62, 10, 8, "#f2b8a0"); r(x + 8, 64, 10, 1, "#e89a80"); r(x + 8, 67, 10, 1, "#e89a80");
+      r(x + 20, 70, 4, 9, "#9ed4f5"); r(x + 20, 77, 7, 3, "#9ed4f5"); r(x + 20, 72, 4, 1, "#fdfcfa");
+      r(x + 4, 89, 22, 2, "#c9a57a");
+    }
+    if (!st.open) {                                                   // "coming soon" sign hanging from a pin on the door, at eye level
+      ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(x + 3, 45, 43, 47);
+      r(x + 38, 55, 3, 2, "#55606e");                                   // pin
+      for (let k = 0; k <= 6; k++) { r(x + 39 - k, 57 + k, 1, 1, "#8a8f96"); r(x + 39 + k, 57 + k, 1, 1, "#8a8f96"); }   // string
+      r(x + 29, 63, 21, 13, "#55606e"); r(x + 30, 64, 19, 11, "#fdf6e3");
+    }
+  });
+  [58, 116, 174].forEach(x => r(x, 28, 8, 66, "#eef0f3"));
+  // floor tiles
+  r(0, 94, 240, 41, "#e8eaee");                                              // carpet
+  for (let y = 95; y < 135; y++) for (let x = 0; x < 240; x++) { const n = ((x * 73856093) ^ (y * 19349663)) >>> 0; if (n % 7 === 0) r(x, y, 1, 1, "#dde0e6"); else if (n % 19 === 0) r(x, y, 1, 1, "#f2f3f6"); }
+  r(0, 100, 240, 2, "#cfd3db"); r(0, 103, 240, 1, "#cfd3db");                // border stripes
+  r(0, 94, 240, 1, "#55606e");
+  // plants and benches
+  [[35, 121], [205, 121]].forEach(([x, y]) => {                     // small planters beside the benches
+    r(x - 5, y - 9, 10, 9, "#5b3d22"); r(x - 6, y - 10, 12, 2, "#4a311b"); r(x - 5, y - 6, 10, 1, "#e6c77f"); r(x - 4, y - 8, 1, 7, "#7a5434");
+    r(x, y - 15, 1, 6, "#5b4a32");
+    const leaf = (lx, ly, c, hi) => { r(lx - 2, ly - 1, 5, 3, c); r(lx - 1, ly - 2, 3, 5, c); r(lx, ly - 1, 1, 1, hi); };
+    [[-5, -12], [5, -12], [0, -13], [-7, -15], [7, -16], [-3, -17], [3, -18], [-5, -20], [6, -20], [0, -21], [-2, -24], [3, -24]]
+      .forEach(([dx, dy], i) => leaf(x + dx, y + dy, ["#2f6b3e", "#3d8a4f", "#4fa462"][i % 3], "#8fd49c"));
+  });
+  [[44, 112], [174, 112]].forEach(([x, y]) => { r(x, y, 22, 3, "#c9a57a"); r(x + 2, y + 3, 2, 5, "#55606e"); r(x + 18, y + 3, 2, 5, "#55606e"); });
+  // fountain: round basin with two tiers
+  const ell = (cx, cy, a, b, c) => { for (let dy = -b; dy <= b; dy++) { const w = Math.round(a * Math.sqrt(1 - (dy / (b + .5)) ** 2)); r(cx - w, cy + dy, w * 2, 1, c); } };
+  ell(120, 126, 36, 6, "#c2c8d0");                                   // outer wall shadow
+  r(84, 117, 72, 10, "#dfe3e8"); ell(120, 117, 36, 6, "#f4f6f8");    // basin wall and rim
+  ell(120, 117, 32, 5, "#6fb7e6");                                   // water
+  for (let k = 0; k < 8; k++) r(94 + k * 7, 115 + (k % 3), 3, 1, (tick + k) % 6 < 3 ? "#bfe4fa" : "#8fcdf2");
+  r(104, 120, 32, 8, "#55606e"); r(105, 121, 30, 6, "#fdf6e3");      // plaque on the fountain
+  const shimmer = k => ((tick + k) % 6 < 3 ? "#bfe4fa" : "#7ec4ef");
+  r(116, 94, 8, 22, "#dfe3e8"); r(116, 94, 2, 22, "#f4f6f8");                     // pedestal
+  for (let x = 104; x <= 136; x += 3) { r(x, 101, 1, 14, shimmer(x)); r(x, 101 + (tick + x * 5) % 14, 1, 2, "#ffffff"); }   // water off the lower bowl
+  ell(120, 100, 18, 3, "#dfe3e8"); ell(120, 99, 16, 2, "#f4f6f8"); ell(120, 99, 13, 1, "#6fb7e6");
+  r(118, 84, 4, 14, "#dfe3e8");
+  for (let x = 113; x <= 127; x += 3) { r(x, 87, 1, 11, shimmer(x + 1)); r(x, 87 + (tick + x * 7) % 11, 1, 2, "#ffffff"); }  // water off the top bowl
+  ell(120, 86, 9, 2, "#dfe3e8"); ell(120, 85, 7, 1, "#f4f6f8"); r(114, 85, 12, 1, "#6fb7e6");
+  r(119, 77, 2, 8, "#dfe3e8"); r(118, 76, 4, 2, "#f4f6f8");
+  const p = (tick % 12) / 12;                                                    // little jet at the top
+  r(119, 72 - Math.round(3 * Math.sin(p * Math.PI)), 2, 3, "#bfe4fa");
 }
-    
-if (!st.open) {                                                   // "coming soon" sign hanging from a pin on the door, at eye level
-      
-ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(x + 3, 45, 43, 47);
-      
-r(x + 38, 55, 3, 2, "#55606e");                                   // pin
-      
-for (let k = 0; k <= 6; k++) { r(x + 39 - k, 57 + k, 1, 1, "#8a8f96"); r(x + 39 + k, 57 + k, 1, 1, "#8a8f96"); }   // string
-      
-r(x + 29, 63, 21, 13, "#55606e"); r(x + 30, 64, 19, 11, "#fdf6e3");
-    
-}
-  
-});
-  
-[58, 116, 174].forEach(x => r(x, 28, 8, 66, "#eef0f3"));
-  
-// floor tiles
-  
-r(0, 94, 240, 41, "#e8eaee");                                              // carpet
-  
-for (let y = 95; y < 135; y++) for (let x = 0; x < 240; x++) { const n = ((x * 73856093) ^ (y * 19349663)) >>> 0; if (n % 7 === 0) r(x, y, 1, 1, "#dde0e6"); else if (n % 19 === 0) r(x, y, 1, 1, "#f2f3f6"); }
-  
-r(0, 100, 240, 2, "#cfd3db"); r(0, 103, 240, 1, "#cfd3db");                // border stripes
-  
-r(0, 94, 240, 1, "#55606e");
-  
-// plants and benches
-  
-[[35, 121], [205, 121]].forEach(([x, y]) => {                     // small planters beside the benches
-    
-r(x - 5, y - 9, 10, 9, "#5b3d22"); r(x - 6, y - 10, 12, 2, "#4a311b"); r(x - 5, y - 6, 10, 1, "#e6c77f"); r(x - 4, y - 8, 1, 7, "#7a5434");
-    
-r(x, y - 15, 1, 6, "#5b4a32");
-    
-const leaf = (lx, ly, c, hi) => { r(lx - 2, ly - 1, 5, 3, c); r(lx - 1, ly - 2, 3, 5, c); r(lx, ly - 1, 1, 1, hi); };
-    
-[[-5, -12], [5, -12], [0, -13], [-7, -15], [7, -16], [-3, -17], [3, -18], [-5, -20], [6, -20], [0, -21], [-2, -24], [3, -24]]
-      
-.forEach(([dx, dy], i) => leaf(x + dx, y + dy, ["#2f6b3e", "#3d8a4f", "#4fa462"][i % 3], "#8fd49c"));
-  
-});
-  
-[[44, 112], [174, 112]].forEach(([x, y]) => { r(x, y, 22, 3, "#c9a57a"); r(x + 2, y + 3, 2, 5, "#55606e"); r(x + 18, y + 3, 2, 5, "#55606e"); });
-  
-// fountain: round basin with two tiers
-  
-const ell = (cx, cy, a, b, c) => { for (let dy = -b; dy <= b; dy++) { const w = Math.round(a * Math.sqrt(1 - (dy / (b + .5)) ** 2)); r(cx - w, cy + dy, w * 2, 1, c); } };
-  
-ell(120, 126, 36, 6, "#c2c8d0");                                   // outer wall shadow
-  
-r(84, 117, 72, 10, "#dfe3e8"); ell(120, 117, 36, 6, "#f4f6f8");    // basin wall and rim
-  
-ell(120, 117, 32, 5, "#6fb7e6");                                   // water
-  
-for (let k = 0; k < 8; k++) r(94 + k * 7, 115 + (k % 3), 3, 1, (tick + k) % 6 < 3 ? "#bfe4fa" : "#8fcdf2");
-  
-r(104, 120, 32, 8, "#55606e"); r(105, 121, 30, 6, "#fdf6e3");      // plaque on the fountain
-  
-const shimmer = k => ((tick + k) % 6 < 3 ? "#bfe4fa" : "#7ec4ef");
-  
-r(116, 94, 8, 22, "#dfe3e8"); r(116, 94, 2, 22, "#f4f6f8");                     // pedestal
-  
-for (let x = 104; x <= 136; x += 3) { r(x, 101, 1, 14, shimmer(x)); r(x, 101 + (tick + x * 5) % 14, 1, 2, "#ffffff"); }   // water off the lower bowl
-  
-ell(120, 100, 18, 3, "#dfe3e8"); ell(120, 99, 16, 2, "#f4f6f8"); ell(120, 99, 13, 1, "#6fb7e6");
-  
-r(118, 84, 4, 14, "#dfe3e8");
-  
-for (let x = 113; x <= 127; x += 3) { r(x, 87, 1, 11, shimmer(x + 1)); r(x, 87 + (tick + x * 7) % 11, 1, 2, "#ffffff"); }  // water off the top bowl
-  
-ell(120, 86, 9, 2, "#dfe3e8"); ell(120, 85, 7, 1, "#f4f6f8"); r(114, 85, 12, 1, "#6fb7e6");
-  
-r(119, 77, 2, 8, "#dfe3e8"); r(118, 76, 4, 2, "#f4f6f8");
-  
-const p = (tick % 12) / 12;                                                    // little jet at the top
-  
-r(119, 72 - Math.round(3 * Math.sin(p * Math.PI)), 2, 3, "#bfe4fa");
-}
+
 // ---------- scene 3: the shoe store ----------
 let pointing = false;
 function shelfShoes(x0, y, n, seed) {
-  
-const cols = ["#d9dee3", "#c9b8a2", "#8e9aa6", "#f4f6f8", "#a7b8c8", "#e8e0d2", "#6b7685"];   // everyday shoe colours
-  
-for (let i = 0; i < n; i++) { const c = cols[(i + seed) % cols.length], x = x0 + i * 13;
-    
-[0, 6].forEach(o => { r(x + o, y - 6, 2, 2, c); r(x + o, y - 4, 3, 1, c); r(x + o, y - 3, 5, 3, c); r(x + o, y, 5, 1, "#ffffff"); }); }
+  const cols = ["#d9dee3", "#c9b8a2", "#8e9aa6", "#f4f6f8", "#a7b8c8", "#e8e0d2", "#6b7685"];   // everyday shoe colours
+  for (let i = 0; i < n; i++) { const c = cols[(i + seed) % cols.length], x = x0 + i * 13;
+    [0, 6].forEach(o => { r(x + o, y - 6, 2, 2, c); r(x + o, y - 4, 3, 1, c); r(x + o, y - 3, 5, 3, c); r(x + o, y, 5, 1, "#ffffff"); }); }
 }
 let helperArm = 0, helperPos = { x: 113, dy: 0, sit: false };   // 0 = arm down, 1 = lifting, 2 = hand raised
 function drawHelper(rf, x, pointing, dy = 0, arm = 2) {   // small, friendly helper with glasses, a wrist brace and cushioned running shoes
-  
-const R = (a, b, w, h, c) => rf(a, b + dy, w, h, c);
-  
-R(x + 1, 56, 12, 4, "#5a4030"); R(x, 58, 2, 6, "#5a4030"); R(x + 12, 58, 2, 6, "#5a4030");      // hair
-  
-R(x + 2, 59, 10, 9, "#e8b896"); R(x + 2, 59, 10, 2, "#5a4030");                                 // face
-  
-// eyes are drawn inside the glasses below
-  
-R(x + 6, 66, 2, 1, "#c98a78");                                                                  // small smile
-  
-[x + 2, x + 8].forEach(gx => { R(gx, 61, 4, 4, "#55606e"); R(gx + 1, 62, 2, 2, "#eef6fc"); R(gx + (gx === x + 2 ? 2 : 1), 62, 1, 2, "#3b3b4a"); });
-  
-R(x + 6, 62, 2, 1, "#55606e");                                                                   // glasses
-  
-R(x + 1, 68, 12, 13, "#7fb3dd"); R(x + 6, 68, 2, 2, "#ffffff");                                  // shirt
-  
-R(x + 3, 72, 8, 9, "#e6f2fb"); R(x + 3, 72, 8, 1, "#cfe3f3");                                    // apron
-  
-R(x + 3, 81, 3, 5, "#6b7685"); R(x + 8, 81, 3, 5, "#6b7685");                                    // legs
-  
-R(x + 2, 86, 5, 2, "#4f8fc4"); R(x + 8, 86, 5, 2, "#4f8fc4");                                    // cushioned running shoes
-  
-R(x + 1, 88, 6, 3, "#ffffff"); R(x + 8, 88, 6, 3, "#ffffff"); R(x + 1, 90, 6, 1, "#cfd8e0"); R(x + 8, 90, 6, 1, "#cfd8e0");
-  
-R(x - 1, 69, 2, 5, "#7fb3dd"); R(x - 2, 74, 4, 4, "#55606e"); R(x - 2, 75, 4, 1, "#9aa7b4"); R(x - 1, 78, 2, 2, "#e8b896");  // left arm with wrist brace
-  
-if (pointing) { R(x + 13, 70, 7, 2, "#7fb3dd"); R(x + 20, 70, 2, 2, "#e8b896"); }
-  
-else if (arm === 2) { R(x + 13, 69, 3, 3, "#7fb3dd"); R(x + 15, 63, 2, 7, "#7fb3dd"); R(x + 15, 60, 2, 3, "#e8b896"); }   // hand raised hello
-  
-else if (arm === 1) { R(x + 13, 69, 5, 2, "#7fb3dd"); R(x + 18, 66, 2, 4, "#7fb3dd"); R(x + 18, 64, 2, 2, "#e8b896"); }   // lifting
-  
-else { R(x + 13, 69, 2, 8, "#7fb3dd"); R(x + 13, 77, 2, 2, "#e8b896"); }                                                 // arm down
+  const R = (a, b, w, h, c) => rf(a, b + dy, w, h, c);
+  R(x + 1, 56, 12, 4, "#5a4030"); R(x, 58, 2, 6, "#5a4030"); R(x + 12, 58, 2, 6, "#5a4030");      // hair
+  R(x + 2, 59, 10, 9, "#e8b896"); R(x + 2, 59, 10, 2, "#5a4030");                                 // face
+  // eyes are drawn inside the glasses below
+  R(x + 6, 66, 2, 1, "#c98a78");                                                                  // small smile
+  [x + 2, x + 8].forEach(gx => { R(gx, 61, 4, 4, "#55606e"); R(gx + 1, 62, 2, 2, "#eef6fc"); R(gx + (gx === x + 2 ? 2 : 1), 62, 1, 2, "#3b3b4a"); });
+  R(x + 6, 62, 2, 1, "#55606e");                                                                   // glasses
+  R(x + 1, 68, 12, 13, "#7fb3dd"); R(x + 6, 68, 2, 2, "#ffffff");                                  // shirt
+  R(x + 3, 72, 8, 9, "#e6f2fb"); R(x + 3, 72, 8, 1, "#cfe3f3");                                    // apron
+  R(x + 3, 81, 3, 5, "#6b7685"); R(x + 8, 81, 3, 5, "#6b7685");                                    // legs
+  R(x + 2, 86, 5, 2, "#4f8fc4"); R(x + 8, 86, 5, 2, "#4f8fc4");                                    // cushioned running shoes
+  R(x + 1, 88, 6, 3, "#ffffff"); R(x + 8, 88, 6, 3, "#ffffff"); R(x + 1, 90, 6, 1, "#cfd8e0"); R(x + 8, 90, 6, 1, "#cfd8e0");
+  R(x - 1, 69, 2, 5, "#7fb3dd"); R(x - 2, 74, 4, 4, "#55606e"); R(x - 2, 75, 4, 1, "#9aa7b4"); R(x - 1, 78, 2, 2, "#e8b896");  // left arm with wrist brace
+  if (pointing) { R(x + 13, 70, 7, 2, "#7fb3dd"); R(x + 20, 70, 2, 2, "#e8b896"); }
+  else if (arm === 2) { R(x + 13, 69, 3, 3, "#7fb3dd"); R(x + 15, 63, 2, 7, "#7fb3dd"); R(x + 15, 60, 2, 3, "#e8b896"); }   // hand raised hello
+  else if (arm === 1) { R(x + 13, 69, 5, 2, "#7fb3dd"); R(x + 18, 66, 2, 4, "#7fb3dd"); R(x + 18, 64, 2, 2, "#e8b896"); }   // lifting
+  else { R(x + 13, 69, 2, 8, "#7fb3dd"); R(x + 13, 77, 2, 2, "#e8b896"); }                                                 // arm down
 }
 function drawShoeStore() {
-  
-r(0, 0, 240, 135, "#f6f9fc");                                       // walls
-  
-for (let x = 0; x < 240; x += 10) r(x, 0, 1, 92, "#e8eff5");
-  
-r(0, 0, 240, 6, "#fdfcfa"); r(0, 6, 240, 2, "#55606e");
-  
-r(92, 10, 56, 12, "#55606e"); r(93, 11, 54, 10, "#9ed4f5");        // store sign
-  
-// floor: pale wood
-  
-r(0, 92, 240, 43, "#eee6da"); for (let y = 98; y < 135; y += 7) r(0, y, 240, 1, "#e0d4c3");
-  
-for (let y = 92, k = 0; y < 135; y += 7, k++) for (let x = (k % 2) * 20; x < 240; x += 40) r(x, y, 1, 7, "#e0d4c3");
-  
-r(0, 91, 240, 2, "#55606e");
-  
-// shelving on both walls
-  
-[[6, 0], [156, 3]].forEach(([x, seed]) => {
-    
-r(x, 22, 78, 70, "#55606e"); r(x + 2, 24, 74, 66, "#fdfcfa");
-    
-[40, 56, 72, 88].forEach((y, i) => { r(x + 2, y, 74, 2, "#b5d3ec"); shelfShoes(x + 6, y - 1, 5, seed + i); });
-  
-});
-  
-if (!helperPos.sit) drawHelper(r, helperPos.x, pointing, helperPos.dy, helperArm);
-  
-// little fitting bench and foot measure
-  
-r(17, 99, 2, 13, "#55606e"); r(53, 99, 2, 13, "#55606e"); r(16, 98, 40, 8, "#55606e"); r(17, 99, 38, 6, "#f4f8fc");   // bench back
-  
-r(16, 112, 40, 6, "#a9cdec"); r(16, 112, 40, 1, "#cfe3f3"); r(18, 118, 3, 6, "#55606e"); r(51, 118, 3, 6, "#55606e");
-  
-r(64, 115, 22, 9, "#55606e"); r(65, 116, 20, 7, "#d9c7ad"); r(65, 119, 20, 1, "#9ed4f5");          // shoe box
-  
-r(62, 112, 26, 4, "#55606e"); r(63, 113, 24, 2, "#efe4d2"); r(72, 117, 6, 2, "#fdfcfa");               // lid and label
-  
-if (helperPos.sit) {   // sitting on the bench: draw them, then the seat in front of their legs
-    
-drawHelper(r, helperPos.x, false, helperPos.dy, helperArm);
-    
-r(16, 112, 40, 6, "#a9cdec"); r(16, 112, 40, 1, "#cfe3f3"); r(18, 118, 3, 6, "#55606e"); r(51, 118, 3, 6, "#55606e");
-  
+  r(0, 0, 240, 135, "#f6f9fc");                                       // walls
+  for (let x = 0; x < 240; x += 10) r(x, 0, 1, 92, "#e8eff5");
+  r(0, 0, 240, 6, "#fdfcfa"); r(0, 6, 240, 2, "#55606e");
+  r(92, 10, 56, 12, "#55606e"); r(93, 11, 54, 10, "#9ed4f5");        // store sign
+  // floor: pale wood
+  r(0, 92, 240, 43, "#eee6da"); for (let y = 98; y < 135; y += 7) r(0, y, 240, 1, "#e0d4c3");
+  for (let y = 92, k = 0; y < 135; y += 7, k++) for (let x = (k % 2) * 20; x < 240; x += 40) r(x, y, 1, 7, "#e0d4c3");
+  r(0, 91, 240, 2, "#55606e");
+  // shelving on both walls
+  [[6, 0], [156, 3]].forEach(([x, seed]) => {
+    r(x, 22, 78, 70, "#55606e"); r(x + 2, 24, 74, 66, "#fdfcfa");
+    [40, 56, 72, 88].forEach((y, i) => { r(x + 2, y, 74, 2, "#b5d3ec"); shelfShoes(x + 6, y - 1, 5, seed + i); });
+  });
+  if (!helperPos.sit) drawHelper(r, helperPos.x, pointing, helperPos.dy, helperArm);
+  // little fitting bench and foot measure
+  r(17, 99, 2, 13, "#55606e"); r(53, 99, 2, 13, "#55606e"); r(16, 98, 40, 8, "#55606e"); r(17, 99, 38, 6, "#f4f8fc");   // bench back
+  r(16, 112, 40, 6, "#a9cdec"); r(16, 112, 40, 1, "#cfe3f3"); r(18, 118, 3, 6, "#55606e"); r(51, 118, 3, 6, "#55606e");
+  r(64, 115, 22, 9, "#55606e"); r(65, 116, 20, 7, "#d9c7ad"); r(65, 119, 20, 1, "#9ed4f5");          // shoe box
+  r(62, 112, 26, 4, "#55606e"); r(63, 113, 24, 2, "#efe4d2"); r(72, 117, 6, 2, "#fdfcfa");               // lid and label
+  if (helperPos.sit) {   // sitting on the bench: draw them, then the seat in front of their legs
+    drawHelper(r, helperPos.x, false, helperPos.dy, helperArm);
+    r(16, 112, 40, 6, "#a9cdec"); r(16, 112, 40, 1, "#cfe3f3"); r(18, 118, 3, 6, "#55606e"); r(51, 118, 3, 6, "#55606e");
+  }
 }
-}
+
 // a little pixel picture of each shoe for the cards
 function shoeSprite(cv, d) {
-  
-const g = cv.getContext("2d"), p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  
-const c = d.color || "#9ed4f5", dark = "#55606e";
-  
-g.clearRect(0, 0, 32, 20);
-  
-if (d.style === "Clog") {
-    
-p(5, 8, 22, 8, c); p(7, 6, 18, 3, c); p(25, 10, 3, 6, c); p(4, 16, 25, 2, "#8a6b4a");
-    
-[9, 13, 17, 21].forEach(x => p(x, 9, 1, 1, dark));
-  
-} else {
-    
-const sole = d.style === "Slip-on" ? 2 : 3;
-    
-p(4, 9, 22, 6, c); p(4, 6, 9, 4, c); p(26, 11, 3, 4, c);
-    
-p(3, 15, 27, sole, d.style === "Feature" ? "#e6c77f" : "#ffffff"); p(3, 15 + sole, 27, 1, "#cfd3db");
-    
-if (d.style === "Sneaker") [14, 17, 20, 23].forEach(x => p(x, 8, 2, 1, "#ffffff"));
-    
-p(8, 12, 12, 1, c === "#f4f6f8" ? "#9ed4f5" : "rgba(0,0,0,.18)");
-  
+  const g = cv.getContext("2d"), p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const c = d.color || "#9ed4f5", dark = "#55606e";
+  g.clearRect(0, 0, 32, 20);
+  if (d.style === "Clog") {
+    p(5, 8, 22, 8, c); p(7, 6, 18, 3, c); p(25, 10, 3, 6, c); p(4, 16, 25, 2, "#8a6b4a");
+    [9, 13, 17, 21].forEach(x => p(x, 9, 1, 1, dark));
+  } else {
+    const sole = d.style === "Slip-on" ? 2 : 3;
+    p(4, 9, 22, 6, c); p(4, 6, 9, 4, c); p(26, 11, 3, 4, c);
+    p(3, 15, 27, sole, d.style === "Feature" ? "#e6c77f" : "#ffffff"); p(3, 15 + sole, 27, 1, "#cfd3db");
+    if (d.style === "Sneaker") [14, 17, 20, 23].forEach(x => p(x, 8, 2, 1, "#ffffff"));
+    p(8, 12, 12, 1, c === "#f4f6f8" ? "#9ed4f5" : "rgba(0,0,0,.18)");
+  }
+  p(4, 6, 1, 9, "rgba(0,0,0,.12)");
 }
-  
-p(4, 6, 1, 9, "rgba(0,0,0,.12)");
-}
+
 function shoeStoreUI() {
-  
-const back = document.createElement("button"); back.type = "button"; back.className = "leave"; back.textContent = "← Head back out";
-  
-back.addEventListener("click", () => walk("inside", () => spotsEl.querySelector(".spot")?.focus({ preventScroll: true })));
-  
-spotsEl.appendChild(back);
-  
-add("storesign", { x: 93, y: 11, w: 54, h: 10 }, STORES[0].name);
+  const back = document.createElement("button"); back.type = "button"; back.className = "leave"; back.textContent = "← Head back out";
+  back.addEventListener("click", () => walk("inside", () => spotsEl.querySelector(".spot")?.focus({ preventScroll: true })));
+  spotsEl.appendChild(back);
+  add("storesign", { x: 93, y: 11, w: 54, h: 10 }, STORES[0].name);
 }
 // click the helper: zoom in to them, then the whole screen becomes their question page
 function askHelper() {
-  
-const show = () => { scene.classList.remove("walking"); scene.style.transformOrigin = ""; openAsk(); };
-  
-if (calm) { helperArm = 2; return show(); }
-  
-// they wave, walk over to the bench, sit down, and then you zoom in to the bench to talk
-  
-spotsEl.querySelectorAll(".spot").forEach(b => b.hidden = true);
-  
-const at = (t, fn) => setTimeout(() => { fn(); drawShoeStore(); }, t);
-  
-const bubble = document.createElement("div"); bubble.className = "saybubble"; bubble.setAttribute("role", "status"); bubble.textContent = "Please take a seat!";
-  
-const q = pct({ x: 122, y: 53, w: 0, h: 0 }); bubble.style.left = q.left; bubble.style.top = q.top; spotsEl.appendChild(bubble);
-  
-[[0, 1], [180, 2], [420, 1], [560, 2], [800, 1], [1000, 2]].forEach(([t, a]) => at(t, () => helperArm = a));
-  
-const go = 1500;   // stop waving and start walking
-  
-at(go, () => { helperArm = 0; bubble.remove(); });
-  
-const steps = 14, from = { x: 113, dy: 0 }, to = { x: 26, dy: 24 };
-  
-for (let i = 1; i <= steps; i++) at(go + i * 90, () => {
-    
-helperPos.x = Math.round(from.x + (to.x - from.x) * i / steps);
-    
-helperPos.dy = Math.round(from.dy + (to.dy - from.dy) * i / steps) - (i % 2);   // little bounce as they walk
-  
-});
-  
-at(go + steps * 90 + 150, () => { helperPos = { x: 22, dy: 31, sit: true }; helperArm = 0; });
-  
-setTimeout(() => { scene.style.transformOrigin = "15% 82%"; scene.classList.add("walking"); setTimeout(show, 800); }, go + steps * 90 + 900);
+  const show = () => { scene.classList.remove("walking"); scene.style.transformOrigin = ""; openAsk(); };
+  if (calm) { helperArm = 2; return show(); }
+  // they wave, walk over to the bench, sit down, and then you zoom in to the bench to talk
+  spotsEl.querySelectorAll(".spot").forEach(b => b.hidden = true);
+  const at = (t, fn) => setTimeout(() => { fn(); drawShoeStore(); }, t);
+  const bubble = document.createElement("div"); bubble.className = "saybubble"; bubble.setAttribute("role", "status"); bubble.textContent = "Please take a seat!";
+  const q = pct({ x: 122, y: 53, w: 0, h: 0 }); bubble.style.left = q.left; bubble.style.top = q.top; spotsEl.appendChild(bubble);
+  [[0, 1], [180, 2], [420, 1], [560, 2], [800, 1], [1000, 2]].forEach(([t, a]) => at(t, () => helperArm = a));
+  const go = 1500;   // stop waving and start walking
+  at(go, () => { helperArm = 0; bubble.remove(); });
+  const steps = 14, from = { x: 113, dy: 0 }, to = { x: 26, dy: 24 };
+  for (let i = 1; i <= steps; i++) at(go + i * 90, () => {
+    helperPos.x = Math.round(from.x + (to.x - from.x) * i / steps);
+    helperPos.dy = Math.round(from.dy + (to.dy - from.dy) * i / steps) - (i % 2);   // little bounce as they walk
+  });
+  at(go + steps * 90 + 150, () => { helperPos = { x: 22, dy: 31, sit: true }; helperArm = 0; });
+  setTimeout(() => { scene.style.transformOrigin = "15% 82%"; scene.classList.add("walking"); setTimeout(show, 800); }, go + steps * 90 + 900);
 }
+
 // ---------- the helper's own full-screen pages ----------
 const page = document.getElementById("page");
 const chosen = {};          // what the visitor has picked, e.g. { symptom: ["Heel pain"] }
 function helperPortrait(cv, point) {
-  
-const g = cv.getContext("2d"), rr = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  
-g.clearRect(0, 0, cv.width, cv.height); drawHelper(rr, 9, point, -54);
+  const g = cv.getContext("2d"), rr = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  g.clearRect(0, 0, cv.width, cv.height); drawHelper(rr, 9, point, -54);
 }
 function pageTop(say, point) {
-  
-return `<div class="pagehead"><canvas class="portrait" width="34" height="40" aria-hidden="true"></canvas>
-    
-<p class="speech" role="status">${say}</p></div>`;
+  return `<div class="pagehead"><canvas class="portrait" width="34" height="40" aria-hidden="true"></canvas>
+    <p class="speech" role="status">${say}</p></div>`;
 }
 function openAsk() {
-  
-current = "ask";
-  
-page.innerHTML = `<button type="button" class="pageback">← Back</button>
-    
-${pageTop("What can I help you find today?")}
-    
-<p class="pagenote">Pick as many as you like, or skip any question.</p>
-    
-${fields.map(F => `<fieldset class="q" style="--c:${F.color}"><legend>${F.label}</legend>${F.note ? `<p class="qnote">${F.note}</p>` : ""}<div class="chips">${
-      
-F.options.map(v => `<button type="button" class="chip" data-f="${F.f}" data-v="${esc(v)}" aria-pressed="${(chosen[F.f] || []).includes(v)}"${F.info ? ` title="${esc(F.info(v))}"` : ""}>${esc(F.name ? F.name(v) : v)}</button>`).join("")}${F.mail ? `<a class="mailbtn" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(F.mail)}">Option not listed? Shoot me an email!</a>` : ""}</div>${
-      
-F.info ? `<p class="qinfo">${F.options.map(v => `<span><b>${esc(F.name(v))}:</b> ${esc(F.info(v))}</span>`).join("")}</p>` : ""}</fieldset>`).join("")}
-    
-<div class="pagego"><button type="button" class="big" data-go>Show me shoes</button><button type="button" class="ghost" data-clear>Reset all filters</button></div>`;
-  
-helperPortrait(page.querySelector(".portrait"), false);
-  
-page.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
-    
-const f = b.dataset.f, v = b.dataset.v, list = chosen[f] = chosen[f] || [];
-    
-const on = list.includes(v); if (on) list.splice(list.indexOf(v), 1); else list.push(v);
-    
-b.setAttribute("aria-pressed", String(!on));
-  
-}));
-  
-page.querySelector("[data-clear]").addEventListener("click", () => { Object.keys(chosen).forEach(k => delete chosen[k]); openAsk(); });
-  
-page.querySelector("[data-go]").addEventListener("click", showResults);
-  
-page.querySelector(".pageback").addEventListener("click", closePage);
-  
-page.hidden = false; page.scrollTop = 0; page.querySelector(".chip").focus({ preventScroll: true });
+  current = "ask";
+  page.innerHTML = `<button type="button" class="pageback">← Back</button>
+    ${pageTop("What can I help you find today?")}
+    <p class="pagenote">Pick as many as you like, or skip any question.</p>
+    ${fields.map(F => `<fieldset class="q" style="--c:${F.color}"><legend>${F.label}</legend>${F.note ? `<p class="qnote">${F.note}</p>` : ""}<div class="chips">${
+      F.options.map(v => `<button type="button" class="chip" data-f="${F.f}" data-v="${esc(v)}" aria-pressed="${(chosen[F.f] || []).includes(v)}"${F.info ? ` title="${esc(F.info(v))}"` : ""}>${esc(F.name ? F.name(v) : v)}</button>`).join("")}${F.mail ? `<a class="mailbtn" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(F.mail)}">Option not listed? Shoot me an email!</a>` : ""}</div>${
+      F.info ? `<p class="qinfo">${F.options.map(v => `<span><b>${esc(F.name(v))}:</b> ${esc(F.info(v))}</span>`).join("")}</p>` : ""}</fieldset>`).join("")}
+    <div class="pagego"><button type="button" class="big" data-go>Show me shoes</button><button type="button" class="ghost" data-clear>Reset all filters</button></div>`;
+  helperPortrait(page.querySelector(".portrait"), false);
+  page.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    const f = b.dataset.f, v = b.dataset.v, list = chosen[f] = chosen[f] || [];
+    const on = list.includes(v); if (on) list.splice(list.indexOf(v), 1); else list.push(v);
+    b.setAttribute("aria-pressed", String(!on));
+  }));
+  page.querySelector("[data-clear]").addEventListener("click", () => { Object.keys(chosen).forEach(k => delete chosen[k]); openAsk(); });
+  page.querySelector("[data-go]").addEventListener("click", showResults);
+  page.querySelector(".pageback").addEventListener("click", closePage);
+  page.hidden = false; page.scrollTop = 0; page.querySelector(".chip").focus({ preventScroll: true });
 }
 function showResults() {
-  
-current = "results";
-  
-const hits = shoes.filter(d => fields.every(F => {
-    
-const want = chosen[F.f]; if (!want || !want.length) return true;
-    
-const has = F.get(d); return has.some(v => want.includes(v));
-  
-})).sort((a, b) => (a.warn ? 1 : 0) - (b.warn ? 1 : 0) || b.mentions - a.mentions);   // most-recommended first
-  
-const picked = fields.filter(F => (chosen[F.f] || []).length).map(F => `<span class="tag" style="background:${F.color}">${esc(F.short)}: ${esc(chosen[F.f].map(v => F.name ? F.name(v) : v).join(", "))}</span>`).join("");
-  
-const say = !hits.length ? "Hmm, I don't have anything for that yet. We are working on updating this!"
-    
-: hits.length === 1 ? "I've got just the one for you, right over here!" : `Great, I've got ${hits.length} for you, right over here!`;
-  
-page.innerHTML = `<button type="button" class="pageback">← Change my answers</button>
-    
-${pageTop(say)}
-    
-${picked ? `<p class="pagenote"><b>Filters you picked:</b> ${picked}</p>` : `<p class="pagenote">You didn't pick any filters, so here's everything.</p>`}
-    
-<p class="fresh">Last checked December 2026. We re-check our sources regularly and take out community posts that are more than 3 years old, so picks stay current.</p>
-    
-${hits.length ? `<div class="results">${hits.map(card).join("")}</div>`
-      
-: `<p class="pagenote">Try picking fewer things, or check back soon as more shoes are added.</p>`}
-    
-<div class="pagego"><button type="button" class="ghost" data-store>← Back to filters</button></div>`;
-  
-helperPortrait(page.querySelector(".portrait"), hits.length > 0);
-  
-page.querySelectorAll("canvas.sprite").forEach((cv, i) => shoeSprite(cv, hits[i]));
-  
-page.querySelector(".pageback").addEventListener("click", openAsk);
-  
-page.querySelector("[data-store]").addEventListener("click", () => openAsk());
-  
-page.scrollTop = 0; page.querySelector(".pageback").focus({ preventScroll: true });
+  current = "results";
+  const hits = shoes.filter(d => fields.every(F => {
+    const want = chosen[F.f]; if (!want || !want.length) return true;
+    const has = F.get(d); return has.some(v => want.includes(v));
+  })).sort((a, b) => (a.warn ? 1 : 0) - (b.warn ? 1 : 0) || b.mentions - a.mentions);   // most-recommended first
+  const picked = fields.filter(F => (chosen[F.f] || []).length).map(F => `<span class="tag" style="background:${F.color}">${esc(F.short)}: ${esc(chosen[F.f].map(v => F.name ? F.name(v) : v).join(", "))}</span>`).join("");
+  const say = !hits.length ? "Hmm, I don't have anything for that yet. We are working on updating this!"
+    : hits.length === 1 ? "I've got just the one for you, right over here!" : `Great, I've got ${hits.length} for you, right over here!`;
+  page.innerHTML = `<button type="button" class="pageback">← Change my answers</button>
+    ${pageTop(say)}
+    ${picked ? `<p class="pagenote"><b>Filters you picked:</b> ${picked}</p>` : `<p class="pagenote">You didn't pick any filters, so here's everything.</p>`}
+    <p class="fresh">Last checked December 2026. We re-check our sources regularly and take out community posts that are more than 3 years old, so picks stay current.</p>
+    ${hits.length ? `<div class="results">${hits.map(card).join("")}</div>`
+      : `<p class="pagenote">Try picking fewer things, or check back soon as more shoes are added.</p>`}
+    <div class="pagego"><button type="button" class="ghost" data-store>← Back to filters</button></div>`;
+  helperPortrait(page.querySelector(".portrait"), hits.length > 0);
+  page.querySelectorAll("canvas.sprite").forEach((cv, i) => shoeSprite(cv, hits[i]));
+  page.querySelector(".pageback").addEventListener("click", openAsk);
+  page.querySelector("[data-store]").addEventListener("click", () => openAsk());
+  page.scrollTop = 0; page.querySelector(".pageback").focus({ preventScroll: true });
 }
 function closePage() {
-  
-page.hidden = true; page.innerHTML = ""; render("shoestore");
-  
-spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
+  page.hidden = true; page.innerHTML = ""; render("shoestore");
+  spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !page.hidden && sheet.hidden) closePage(); });
+
 // walk from one scene to another with the zoom effect
 function walk(to, after) {
-  
-const go = () => {
-    
-scene.classList.remove("walking"); scene.classList.add("arriving");
-    
-render(to);
-    
-requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("arriving")));
-    
-history.replaceState(null, "", location.search + (to === "shoestore" ? "#shoes" : to === "inside" ? "#mall" : ""));
-    
-after?.();
-  
-};
-  
-if (calm) return go();
-  
-scene.classList.add("walking"); setTimeout(go, 800);
+  const go = () => {
+    scene.classList.remove("walking"); scene.classList.add("arriving");
+    render(to);
+    requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("arriving")));
+    history.replaceState(null, "", location.search + (to === "shoestore" ? "#shoes" : to === "inside" ? "#mall" : ""));
+    after?.();
+  };
+  if (calm) return go();
+  scene.classList.add("walking"); setTimeout(go, 800);
 }
+
 // =====================================================================
 // SCENES AND CLICKABLE SPOTS
 // =====================================================================
 const scenes = {
-  
-outside: { draw: drawOutside, spots: [{ label: "", aria: "Click the door to enter", box: { x: 98, y: 55, w: 44, h: 53 }, go: "inside" },
-                                        
-{ label: "", box: { x: 168, y: 92, w: 44, h: 19 }, open: "about", plain: true }] },
-  
-shoestore: { draw: drawShoeStore, spots: [{ label: "Ask me for help!", box: { x: 106, y: 54, w: 30, h: 38 }, ask: true, cls: "helperlabel" }] },
-  
-inside:  { draw: drawInside,  spots: STORES.map((st, i) => ({ label: "", aria: st.kind + (st.open ? "" : ", coming soon"), box: { x: storeX[i], y: 30, w: 50, h: 64 },
-             
-open: st.open, soon: st.open ? null : st.kind + " is coming soon!" })).concat([{ label: "", box: { x: 104, y: 120, w: 32, h: 8 }, open: "about", plain: true }]) }
+  outside: { draw: drawOutside, spots: [{ label: "", aria: "Click the door to enter", box: { x: 98, y: 55, w: 44, h: 53 }, go: "inside" },
+                                        { label: "", box: { x: 168, y: 92, w: 44, h: 19 }, open: "about", plain: true }] },
+  shoestore: { draw: drawShoeStore, spots: [{ label: "Ask me for help!", box: { x: 106, y: 54, w: 30, h: 38 }, ask: true, cls: "helperlabel" }] },
+  inside:  { draw: drawInside,  spots: STORES.map((st, i) => ({ label: "", aria: st.kind + (st.open ? "" : ", coming soon"), box: { x: storeX[i], y: 30, w: 50, h: 64 },
+             open: st.open, soon: st.open ? null : st.kind + " is coming soon!" })).concat([{ label: "", box: { x: 104, y: 120, w: 32, h: 8 }, open: "about", plain: true }]) }
 };
+
 const scene = document.getElementById("scene"), spotsEl = document.getElementById("spots");
 const sheet = document.getElementById("sheet"), veil = document.getElementById("veil");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let current = "outside", lastFocus = null;
 const pct = b => ({ left: b.x / 2.4 + "%", top: b.y / 1.35 + "%", width: b.w / 2.4 + "%", height: b.h / 1.35 + "%" });
 const add = (cls, box, text) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, pct(box)); d.textContent = text; spotsEl.appendChild(d); return d; };
+
 function render(name) {
-  
-current = name;
-  
-scenes[name].draw();
-  
-spotsEl.innerHTML = "";
-  
-spotsEl.className = name === "inside" ? "small" : "";
-  
-if (name === "outside") { add("doorhint", { x: 190, y: 4, w: 46, h: 9 }, "Click the door to enter!"); add("mallname", { x: 88, y: 23, w: 64, h: 14 }, MALL_NAME); add("postsign", { x: 170, y: 95, w: 40, h: 13 }, "Not medical advice. Shared experiences only."); }
-  
-else if (name === "inside") STORES.forEach((st, i) => { add("storesign", { x: storeX[i] + 2, y: 32, w: 46, h: 10 }, st.name);
-                                     
-if (!st.open) { const t = add("storesign", { x: storeX[i] + 30, y: 64, w: 19, h: 11 }, "Coming soon"); t.style.color = "#55606e"; t.style.fontSize = "2.1cqw"; t.style.lineHeight = ".85"; } });
-  
-if (name === "inside") {
-    
-const lv = document.createElement("button"); lv.type = "button"; lv.className = "leave spot-extra"; lv.textContent = "← Head outside";
-    
-lv.addEventListener("click", leaveMall); spotsEl.appendChild(lv);
-  
+  current = name;
+  scenes[name].draw();
+  spotsEl.innerHTML = "";
+  spotsEl.className = name === "inside" ? "small" : "";
+  if (name === "outside") { add("doorhint", { x: 190, y: 4, w: 46, h: 9 }, "Click the door to enter!"); add("mallname", { x: 88, y: 23, w: 64, h: 14 }, MALL_NAME); add("postsign", { x: 170, y: 95, w: 40, h: 13 }, "Not medical advice. Shared experiences only."); }
+  else if (name === "inside") STORES.forEach((st, i) => { add("storesign", { x: storeX[i] + 2, y: 32, w: 46, h: 10 }, st.name);
+                                     if (!st.open) { const t = add("storesign", { x: storeX[i] + 30, y: 64, w: 19, h: 11 }, "Coming soon"); t.style.color = "#55606e"; t.style.fontSize = "2.1cqw"; t.style.lineHeight = ".85"; } });
+  if (name === "inside") {
+    const lv = document.createElement("button"); lv.type = "button"; lv.className = "leave spot-extra"; lv.textContent = "← Head outside";
+    lv.addEventListener("click", leaveMall); spotsEl.appendChild(lv);
+  }
+  if (name === "inside") add("postsign", { x: 105, y: 121, w: 30, h: 6 }, "Not medical advice").style.fontSize = ".95cqw";
+  if (name === "shoestore") { pointing = false; helperArm = 0; helperPos = { x: 113, dy: 0, sit: false }; drawShoeStore(); shoeStoreUI(); }
+  scenes[name].spots.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "spot" + (s.wrap ? " wrap" : "") + (s.cls ? " " + s.cls : ""); b.type = "button";
+    Object.assign(b.style, pct(s.box));
+    b.innerHTML = s.label ? `<span class="label">${s.label}</span>` : "";
+    if (s.plain) b.setAttribute("aria-label", "Not medical advice: read about our sources");
+    if (s.aria) b.setAttribute("aria-label", s.aria);
+    if (s.soon) b.setAttribute("aria-disabled", "true");
+    b.addEventListener("click", () => s.ask ? askHelper() : s.go ? enterMall() : s.soon ? toast(s.soon) : s.open === "shoes" ? walk("shoestore", () => spotsEl.querySelector(".spot")?.focus({ preventScroll: true })) : openSheet(s.open, b));
+    spotsEl.appendChild(b);
+  });
 }
-  
-if (name === "inside") add("postsign", { x: 105, y: 121, w: 30, h: 6 }, "Not medical advice").style.fontSize = ".95cqw";
-  
-if (name === "shoestore") { pointing = false; helperArm = 0; helperPos = { x: 113, dy: 0, sit: false }; drawShoeStore(); shoeStoreUI(); }
-  
-scenes[name].spots.forEach(s => {
-    
-const b = document.createElement("button");
-    
-b.className = "spot" + (s.wrap ? " wrap" : "") + (s.cls ? " " + s.cls : ""); b.type = "button";
-    
-Object.assign(b.style, pct(s.box));
-    
-b.innerHTML = s.label ? `<span class="label">${s.label}</span>` : "";
-    
-if (s.plain) b.setAttribute("aria-label", "Not medical advice: read about our sources");
-    
-if (s.aria) b.setAttribute("aria-label", s.aria);
-    
-if (s.soon) b.setAttribute("aria-disabled", "true");
-    
-b.addEventListener("click", () => s.ask ? askHelper() : s.go ? enterMall() : s.soon ? toast(s.soon) : s.open === "shoes" ? walk("shoestore", () => spotsEl.querySelector(".spot")?.focus({ preventScroll: true })) : openSheet(s.open, b));
-    
-spotsEl.appendChild(b);
-  
-});
-}
+
 function toast(msg) {
-  
-document.querySelector(".toast")?.remove();
-  
-const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
-  
-scene.appendChild(t); setTimeout(() => t.remove(), 3500);
+  document.querySelector(".toast")?.remove();
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  scene.appendChild(t); setTimeout(() => t.remove(), 3500);
 }
+
 // The welcome text shown on screen as you walk in
 function showIntro() {
-  
-render("inside");
-  
-spotsEl.querySelectorAll(".spot, .leave").forEach(b => b.hidden = true);
-  
-const box = document.createElement("div"); box.className = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-labelledby", "introTitle");
-  
-box.innerHTML = `<h2 id="introTitle">Before you look around</h2>
-    
-<p><b>Why I made this.</b> Hi everyone! My name is Lisa. I was diagnosed with juvenile idiopathic arthritis (JIA) when I was 14, and it has since evolved into ankylosing spondylitis. Finding shoes that get me through flares and long days of walking has been really hard, especially because I LOVE hiking. Recommendations come from so many different people and places on the internet that it's tough to know where to start. I made this to bring that information together in one spot, and to give you a fun way to look around. I hope you enjoy it!</p>
-    
-<p><b>Got a recommendation or feedback?</b> I'd love to hear from you: <a class="email" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
-    
-<p><b>This is not medical advice.</b> Everything here is what people with arthritis say has worked for them. It is not a diagnosis or treatment plan. Talk to your doctor, physiotherapist or podiatrist before changing your footwear or routine.</p>
-    
-<p><b>Where our info comes from.</b> Each pick is labelled with one of five source types: scientific studies, organization guidance, clinician opinion, communities hosted by arthritis organizations, and independent online communities. Posts are paraphrased and no usernames are shown.</p>
-    
-<p><b>No affiliation.</b> The organizations and communities we name have not reviewed or endorsed this site.</p>
-    
-<p><b>We're not trying to make money from this.</b> Right now there are no ads, no sponsors and no commissions. Shop links are only there to help you find things. If we ever add affiliate links, we'll say so very clearly, both on the link itself and right here, so you always know. Our goal is to help the community and to be transparent, and we will always show where our information comes from.</p>
-    
-<button type="button">I understand. Let me in</button>`;
-  
-scene.appendChild(box);
-  
-const ok = box.querySelector("button");
-  
-ok.addEventListener("click", () => {
-    
-try { localStorage.setItem("rfy-seen-intro", "1"); } catch (e) {}
-    
-box.remove(); spotsEl.querySelectorAll(".spot, .leave").forEach(b => b.hidden = false);
-    
-spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
-  
-});
-  
-ok.focus({ preventScroll: true });
+  render("inside");
+  spotsEl.querySelectorAll(".spot, .leave").forEach(b => b.hidden = true);
+  const box = document.createElement("div"); box.className = "intro"; box.setAttribute("role", "dialog"); box.setAttribute("aria-labelledby", "introTitle");
+  box.innerHTML = `<h2 id="introTitle">Before you look around</h2>
+    <p><b>Why I made this.</b> Hi everyone! My name is Lisa. I was diagnosed with juvenile idiopathic arthritis (JIA) when I was 14, and it has since evolved into ankylosing spondylitis. Finding shoes that get me through flares and long days of walking has been really hard, especially because I LOVE hiking. Recommendations come from so many different people and places on the internet that it's tough to know where to start. I made this to bring that information together in one spot, and to give you a fun way to look around. I hope you enjoy it!</p>
+    <p><b>Got a recommendation or feedback?</b> I'd love to hear from you: <a class="email" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+    <p><b>This is not medical advice.</b> Everything here is what people with arthritis say has worked for them. It is not a diagnosis or treatment plan. Talk to your doctor, physiotherapist or podiatrist before changing your footwear or routine.</p>
+    <p><b>Where our info comes from.</b> Each pick is labelled with one of five source types: scientific studies, organization guidance, clinician opinion, communities hosted by arthritis organizations, and independent online communities. Posts are paraphrased and no usernames are shown.</p>
+    <p><b>No affiliation.</b> The organizations and communities we name have not reviewed or endorsed this site.</p>
+    <p><b>We're not trying to make money from this.</b> Right now there are no ads, no sponsors and no commissions. Shop links are only there to help you find things. If we ever add affiliate links, we'll say so very clearly, both on the link itself and right here, so you always know. Our goal is to help the community and to be transparent, and we will always show where our information comes from.</p>
+    <button type="button">I understand. Let me in</button>`;
+  scene.appendChild(box);
+  const ok = box.querySelector("button");
+  ok.addEventListener("click", () => {
+    try { localStorage.setItem("rfy-seen-intro", "1"); } catch (e) {}
+    box.remove(); spotsEl.querySelectorAll(".spot, .leave").forEach(b => b.hidden = false);
+    spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
+  });
+  ok.focus({ preventScroll: true });
 }
 const seenIntro = () => { try { return localStorage.getItem("rfy-seen-intro") === "1"; } catch (e) { return false; } };
+
 function enterMall() {
-  
-const arrive = () => {
-    
-scene.classList.remove("walking"); scene.classList.add("arriving");
-    
-if (seenIntro()) render("inside"); else showIntro();
-    
-requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("arriving")));
-    
-if (seenIntro()) spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
-    
-history.replaceState(null, "", location.search + "#mall");
-  
-};
-  
-if (calm) return arrive();
-  
-spotsEl.innerHTML = "";
-  
-const t0 = performance.now();
-  
-const step = now => {
-    
-doorOpen = Math.min(1, (now - t0) / 600); drawOutside();
-    
-if (doorOpen < 1) requestAnimationFrame(step);
-    
-else { scene.classList.add("walking"); setTimeout(() => { doorOpen = 0; arrive(); }, 800); }
-  
-};
-  
-requestAnimationFrame(step);
+  const arrive = () => {
+    scene.classList.remove("walking"); scene.classList.add("arriving");
+    if (seenIntro()) render("inside"); else showIntro();
+    requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("arriving")));
+    if (seenIntro()) spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
+    history.replaceState(null, "", location.search + "#mall");
+  };
+  if (calm) return arrive();
+  spotsEl.innerHTML = "";
+  const t0 = performance.now();
+  const step = now => {
+    doorOpen = Math.min(1, (now - t0) / 600); drawOutside();
+    if (doorOpen < 1) requestAnimationFrame(step);
+    else { scene.classList.add("walking"); setTimeout(() => { doorOpen = 0; arrive(); }, 800); }
+  };
+  requestAnimationFrame(step);
 }
+
 function leaveMall() {
-  
-const out = () => {
-    
-scene.classList.remove("walking"); scene.classList.add("arriving");
-    
-render("outside");
-    
-requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("arriving")));
-    
-spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
-    
-history.replaceState(null, "", location.pathname + location.search);
-  
-};
-  
-if (calm) return out();
-  
-scene.classList.add("walking"); setTimeout(out, 800);
+  const out = () => {
+    scene.classList.remove("walking"); scene.classList.add("arriving");
+    render("outside");
+    requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("arriving")));
+    spotsEl.querySelector(".spot")?.focus({ preventScroll: true });
+    history.replaceState(null, "", location.pathname + location.search);
+  };
+  if (calm) return out();
+  scene.classList.add("walking"); setTimeout(out, 800);
 }
+
 // the fountain splashes (skipped if the visitor prefers less motion)
 setInterval(() => { if (current === "inside" && !calm) { tick++; drawInside(); } }, 110);
+
 // =====================================================================
 // THE SHEET THAT OPENS OVER THE ROOM
 // =====================================================================
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const linkify = t => esc(t).replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (m, txt, url) => `<a href="${url}" target="_blank" rel="noopener">${txt}</a>`);   // [words](https://...) becomes a link
+
 function openSheet(name, from, hits) {
-  
-lastFocus = from || document.activeElement;
-  
-const close = `<button class="close" type="button">← ${current === "ask" || current === "results" ? "Back" : current === "shoestore" ? "Back" : "Back"}</button>`;
-  
-if (name === "about") {
-    
-const srcs = [...new Map(shoes.filter(i => i.link).map(i => [i.link, i.source])).entries()];
-    
-sheet.innerHTML = `${close}<h2 id="sheetTitle">About and sources</h2>
-      
-<p><strong>Why I made this.</strong> Hi everyone! My name is Lisa. I was diagnosed with juvenile idiopathic arthritis (JIA) when I was 14, and it has since evolved into ankylosing spondylitis. Finding shoes that get me through flares and long days of walking has been really hard, especially because I LOVE hiking. Recommendations come from so many different people and places on the internet that it's tough to know where to start. I made this to bring that information together in one spot, and to give you a fun way to look around. I hope you enjoy it!</p>
-      
-<p><strong>Got a recommendation or feedback?</strong> I'd love to hear from you: <a class="email" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
-      
-<p>Every pick says where it came from, sorted into five source types so you can see how strong the evidence is:</p>
-      
-<ol>${Object.values(tierNames).map(t => `<li>${t}</li>`).join("")}</ol>
-      
-<p>Inspired by conversations in online arthritis communities, plus guidance from arthritis organizations. Posts are paraphrased and no usernames are shown. What works for one person may not suit you, especially if you wear orthotics, have diabetes or have had foot surgery.</p>
-      
-<p><strong>No affiliation.</strong> Organizations and communities are named only to show where information came from. None of them has reviewed or endorsed this site. Brand names belong to their owners.</p>
-      
-<p><strong>We're not trying to make money from this.</strong> Right now there are no ads, no sponsors and no commissions. Shop links are only there to help you find things. If we ever add affiliate links, we'll say so very clearly, both on the link itself and right here, so you always know. Our goal is to help the community and to be transparent, and we will always show where our information comes from. We re-check our sources regularly and take out community posts that are more than 3 years old.</p>
-      
-<h3>Sources used</h3>
-      
-<ul>${srcs.map(([u, n]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>`;
-  
-} else {
-    
-sheet.innerHTML = `${close}<h2 id="sheetTitle">Here's what I'd point you to</h2>
-      
-<p>${hits.length} ${hits.length === 1 ? "pick matches" : "picks match"} what you told me. Each one says where the recommendation came from.</p>
-      
-<div class="results">${hits.map(card).join("")}</div>`;
-    
-sheet.querySelectorAll("canvas.sprite").forEach((cv, i) => shoeSprite(cv, hits[i]));
-  
-}
-  
-sheet.querySelector(".close").addEventListener("click", closeSheet);
-  
-document.querySelectorAll(".leave").forEach(l => l.style.visibility = "hidden");
-  
-sheet.hidden = veil.hidden = false; sheet.scrollTop = 0; sheet.focus();
+  lastFocus = from || document.activeElement;
+  const close = `<button class="close" type="button">← ${current === "ask" || current === "results" ? "Back" : current === "shoestore" ? "Back" : "Back"}</button>`;
+  if (name === "about") {
+    const srcs = [...new Map(shoes.filter(i => i.link).map(i => [i.link, i.source])).entries()];
+    sheet.innerHTML = `${close}<h2 id="sheetTitle">About and sources</h2>
+      <p><strong>Why I made this.</strong> Hi everyone! My name is Lisa. I was diagnosed with juvenile idiopathic arthritis (JIA) when I was 14, and it has since evolved into ankylosing spondylitis. Finding shoes that get me through flares and long days of walking has been really hard, especially because I LOVE hiking. Recommendations come from so many different people and places on the internet that it's tough to know where to start. I made this to bring that information together in one spot, and to give you a fun way to look around. I hope you enjoy it!</p>
+      <p><strong>Got a recommendation or feedback?</strong> I'd love to hear from you: <a class="email" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+      <p>Every pick says where it came from, sorted into five source types so you can see how strong the evidence is:</p>
+      <ol>${Object.values(tierNames).map(t => `<li>${t}</li>`).join("")}</ol>
+      <p>Inspired by conversations in online arthritis communities, plus guidance from arthritis organizations. Posts are paraphrased and no usernames are shown. What works for one person may not suit you, especially if you wear orthotics, have diabetes or have had foot surgery.</p>
+      <p><strong>No affiliation.</strong> Organizations and communities are named only to show where information came from. None of them has reviewed or endorsed this site. Brand names belong to their owners.</p>
+      <p><strong>We're not trying to make money from this.</strong> Right now there are no ads, no sponsors and no commissions. Shop links are only there to help you find things. If we ever add affiliate links, we'll say so very clearly, both on the link itself and right here, so you always know. Our goal is to help the community and to be transparent, and we will always show where our information comes from. We re-check our sources regularly and take out community posts that are more than 3 years old.</p>
+      <h3>Sources used</h3>
+      <ul>${srcs.map(([u, n]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>`;
+  } else {
+    sheet.innerHTML = `${close}<h2 id="sheetTitle">Here's what I'd point you to</h2>
+      <p>${hits.length} ${hits.length === 1 ? "pick matches" : "picks match"} what you told me. Each one says where the recommendation came from.</p>
+      <div class="results">${hits.map(card).join("")}</div>`;
+    sheet.querySelectorAll("canvas.sprite").forEach((cv, i) => shoeSprite(cv, hits[i]));
+  }
+  sheet.querySelector(".close").addEventListener("click", closeSheet);
+  document.querySelectorAll(".leave").forEach(l => l.style.visibility = "hidden");
+  sheet.hidden = veil.hidden = false; sheet.scrollTop = 0; sheet.focus();
 }
 function closeSheet() {
-  
-sheet.hidden = veil.hidden = true;
-  
-document.querySelectorAll(".leave").forEach(l => l.style.visibility = "");
-  
-if (current === "inside") history.replaceState(null, "", location.search + "#mall");
-  
-if (current === "shoestore") { pointing = false; drawShoeStore(); }
-  
-lastFocus?.focus();
+  sheet.hidden = veil.hidden = true;
+  document.querySelectorAll(".leave").forEach(l => l.style.visibility = "");
+  if (current === "inside") history.replaceState(null, "", location.search + "#mall");
+  if (current === "shoestore") { pointing = false; drawShoeStore(); }
+  lastFocus?.focus();
 }
 veil.addEventListener("click", closeSheet);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+
 function card(d) {
-  
-const col = f => fields.find(x => x.f === f).color;
-  
-const tag = (f, text, tip) => `<span class="tag" style="background:${col(f)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</span>`;
-  
-return `<article class="card">
-    
-<h3>${esc(d.shoe)}</h3>
-    
-<p class="rec">${d.warn ? "A heads-up, not a recommendation" : `Mentioned ${d.mentions} ${d.mentions === 1 ? "time" : "times"}`} · ${esc(tierNames[d.tier])}</p>
-    
-<dl class="facts">
-      
-<div><dt style="--c:${col("occasion")}">Good for</dt><dd>${esc(d.occasion.join(", "))}</dd></div>
-      
-<div><dt style="--c:${col("style")}">Style</dt><dd>${esc(d.style === "Feature" ? "Any style" : d.style)}</dd></div>
-      
-<div><dt style="--c:${col("symptom")}">Helps with</dt><dd>${esc(d.symptom)}</dd></div>
-      
-<div><dt style="--c:${col("condition")}">Condition</dt><dd>${esc(d.condition === "Other" ? "Not stated" : d.condition)}</dd></div>
-    
-</dl>
-    
-<p class="pc"><b>The good:</b> ${esc(d.short || "")}</p>
-    
-<p class="pc"><b>The not-so-good:</b> ${esc(d.shortCons || "None posted.")}</p>
-    
-<details class="said"><summary>Read what people said, with links</summary>
-      
-<p><b>The good:</b> ${linkify(d.helps)}</p>
-      
-${d.cons ? `<p><b>The not-so-good:</b> ${linkify(d.cons)}</p>` : ""}
-    
-</details>
-    
-${d.specs ? `<p class="specs"><b>From the brand:</b> ${esc(d.specs)}</p>` : ""}
-    
-<small>Source: ${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.source)}</a>` : esc(d.source)}${d.tier === 5 ? "" : ` (${esc(tierNames[d.tier])})`}. ${esc(tierInfo[d.tier])}</small>
-    
-${d.buy ? `<a class="shop" href="${esc(d.buy)}" target="_blank" rel="noopener">See it on the ${esc(d.brand)} site</a>` : `<small><i>This is a feature to look for, so there's no single shoe to buy.</i></small>`}
-  
-</article>`;
+  const col = f => fields.find(x => x.f === f).color;
+  const tag = (f, text, tip) => `<span class="tag" style="background:${col(f)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</span>`;
+  return `<article class="card">
+    <h3>${esc(d.shoe)}</h3>
+    <p class="rec">${d.warn ? "A heads-up, not a recommendation" : `Mentioned ${d.mentions} ${d.mentions === 1 ? "time" : "times"}`} · ${esc(tierNames[d.tier])}</p>
+    <dl class="facts">
+      <div><dt style="--c:${col("occasion")}">Good for</dt><dd>${esc(d.occasion.join(", "))}</dd></div>
+      <div><dt style="--c:${col("style")}">Style</dt><dd>${esc(d.style === "Feature" ? "Any style" : d.style)}</dd></div>
+      <div><dt style="--c:${col("symptom")}">Helps with</dt><dd>${esc(d.symptom)}</dd></div>
+      <div><dt style="--c:${col("condition")}">Condition</dt><dd>${esc(d.condition === "Other" ? "Not stated" : d.condition)}</dd></div>
+    </dl>
+    <p class="pc"><b>The good:</b> ${esc(d.short || "")}</p>
+    <p class="pc"><b>The not-so-good:</b> ${esc(d.shortCons || "None posted.")}</p>
+    <details class="said"><summary>Read what people said, with links</summary>
+      <p><b>The good:</b> ${linkify(d.helps)}</p>
+      ${d.cons ? `<p><b>The not-so-good:</b> ${linkify(d.cons)}</p>` : ""}
+    </details>
+    ${d.specs ? `<p class="specs"><b>From the brand:</b> ${esc(d.specs)}</p>` : ""}
+    <small>Source: ${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.source)}</a>` : esc(d.source)}${d.tier === 5 ? "" : ` (${esc(tierNames[d.tier])})`}. ${esc(tierInfo[d.tier])}</small>
+    ${d.buy ? `<a class="shop" href="${esc(d.buy)}" target="_blank" rel="noopener">See it on the ${esc(d.brand)} site</a>` : `<small><i>This is a feature to look for, so there's no single shoe to buy.</i></small>`}
+  </article>`;
 }
+
 // Start outside. Links like yoursite/#mall or yoursite/#shoes skip straight in.
 const start = location.hash.slice(1);
 if (start === "mall" || start === "shoes") { if (!seenIntro()) showIntro(); else render(start === "shoes" ? "shoestore" : "inside"); }
