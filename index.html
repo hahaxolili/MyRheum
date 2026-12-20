@@ -23,13 +23,29 @@ background: var(--wall); display: flex; flex-direction: column; min-height: 100d
   
 }
   
-.view { flex: 1; display: grid; place-items: center; min-height: 0; }
+.view { flex: 1; display: grid; place-items: center; min-height: 0; overflow: hidden; }
   
 .stage {
     
-position: relative; overflow: hidden; container-type: inline-size;
+position: relative; overflow: hidden; container-type: inline-size; flex: none;
     
 width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9;
+  
+}
+  
+/* Fill the whole window on computers and landscape screens (the picture is trimmed a little at the edges instead of leaving empty bands).
+     
+--cx / --cy are how much is trimmed on each side, so buttons near the edges stay on screen. */
+  
+:root { --cx: 0px; --cy: 0px; }
+  
+@media (min-aspect-ratio: 3/2) {
+    
+:root { --cx: calc((max(100vw, 100dvh * 16 / 9) - 100vw) / 2); --cy: calc((max(100dvh, 100vw * 9 / 16) - 100dvh) / 2); }
+    
+.view { position: relative; }
+    
+.stage { width: max(100vw, calc(100dvh * 16 / 9)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   
 }
   
@@ -153,15 +169,15 @@ a { color: var(--accent); font-weight: 600; }
   
 .mallname { position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #fdf6e3; font-size: 4.49cqw; text-align: center; line-height: 1.2; letter-spacing: .05em; }
   
-.doorhint { left: 1.5% !important; right: auto; top: 3% !important; width: auto !important; height: auto !important; padding: .3em .6em; position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; letter-spacing: .03em; font-size: clamp(18px, 2.34cqw, 30px); background: var(--ink); color: #fff; border: 2px solid #fff; white-space: nowrap; }
+.doorhint { left: calc(var(--cx) + 1.5vw) !important; right: auto; top: calc(var(--cy) + 2vh) !important; width: auto !important; height: auto !important; padding: .3em .6em; position: absolute; display: grid; place-items: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; letter-spacing: .03em; font-size: clamp(18px, 2.34cqw, 30px); background: var(--ink); color: #fff; border: 2px solid #fff; white-space: nowrap; }
   
 .postsign { position: absolute; display: grid; place-items: center; text-align: center; pointer-events: none; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; color: #55606e; font-size: 1.56cqw; line-height: 1.5; padding: 0 .3cqw; }
   
-.leave { position: absolute; left: 1.5%; top: 3%; z-index: 2; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(19px, 2.15cqw, 26px); background: #fff; color: var(--ink); border: 3px solid var(--ink); padding: .3em .6em; cursor: pointer; min-height: 44px; }
+.leave { position: absolute; left: calc(var(--cx) + 1.5vw); top: calc(var(--cy) + 2vh); z-index: 2; font-family: 'Jersey 15', system-ui, sans-serif; font-weight: 400; letter-spacing: .03em; font-size: clamp(19px, 2.15cqw, 26px); background: #fff; color: var(--ink); border: 3px solid var(--ink); padding: .3em .6em; cursor: pointer; min-height: 44px; }
   
 .leave:hover, .leave:focus-visible { background: var(--sun); outline: none; }
   
-.bubble { position: absolute; left: 5%; right: 5%; bottom: 3%; background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 1.2cqw 1.6cqw; box-shadow: 6px 6px 0 rgba(85,96,110,.25); font-size: clamp(13px, 1.25cqw, 17px); }
+.bubble { position: absolute; left: calc(var(--cx) + 4vw); right: calc(var(--cx) + 4vw); bottom: calc(var(--cy) + 2vh); background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 1.2cqw 1.6cqw; box-shadow: 6px 6px 0 rgba(85,96,110,.25); font-size: clamp(13px, 1.25cqw, 17px); }
   
 .bubble::before { content: ""; position: absolute; left: 50%; top: -16px; border: 8px solid transparent; border-bottom-color: var(--ink); transform: translateX(-50%); }
   
